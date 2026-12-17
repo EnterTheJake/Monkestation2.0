@@ -68,6 +68,7 @@
 	/// Do we shit flames behind us when we fire?
 	var/backblast = TRUE
 	gun_flags = GUN_SMOKE_PARTICLES
+	quick_holdup = TRUE
 
 /obj/item/gun/ballistic/rocketlauncher/Initialize(mapload)
 	. = ..()
@@ -88,6 +89,22 @@
 
 /obj/item/gun/ballistic/rocketlauncher/attack_self_tk(mob/user)
 	return //too difficult to remove the rocket with TK
+
+/obj/item/gun/ballistic/rocketlauncher/get_holdup_attack(mob/living/shooter, from_behind, facing, ambush = FALSE)
+	. = ..()
+	if(chambered)
+		. += 20
+
+/obj/item/gun/ballistic/rocketlauncher/start_holdup(mob/living/user, mob/living/target, ambush = FALSE)
+	if(HAS_MIND_TRAIT(user, TRAIT_EXECUTION_ROCKET_USED))
+		to_chat(user, span_warning("You've already taken someone for a ride on [src]. Pointing it at people just doesn't do it for you anymore."))
+		return
+	return ..()
+
+/obj/item/gun/ballistic/rocketlauncher/holdup_preview(mob/living/source, atom/target, list/examine_strings)
+	if(HAS_MIND_TRAIT(source, TRAIT_EXECUTION_ROCKET_USED))
+		return
+	return ..()
 
 /obj/item/gun/ballistic/rocketlauncher/suicide_act(mob/living/user)
 	user.visible_message(span_warning("[user] aims [src] at the ground! It looks like [user.p_theyre()] performing a sick rocket jump!"), \

@@ -124,6 +124,11 @@
 
 	owner.current.mind.set_assigned_role(SSjob.GetJobType(/datum/job/space_ninja))
 	owner.current.mind.special_role = ROLE_NINJA
+	ADD_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
+	return ..()
+
+/datum/antagonist/ninja/on_removal()
+	REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	return ..()
 
 /datum/antagonist/ninja/admin_add(datum/mind/new_owner,mob/admin)

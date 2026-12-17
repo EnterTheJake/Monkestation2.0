@@ -665,6 +665,14 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// If applied to a mob, nearby dogs will have a small chance to nonharmfully harass said mob
 #define TRAIT_HATED_BY_DOGS "hated_by_dogs"
 
+#define TRAIT_NOFEAR_HOLDUPS "no_fear_holdup"
+#define TRAIT_EXECUTION_ROCKET_USED "execution_rocket_used"
+#define TRAIT_GUNPOINT_SLOW_GEAR "gunpoint_slow_gear"
+#define TRAIT_GUNPOINT_AIM_ASSIST "gunpoint_aim_assist"
+#define TRAIT_GUNPOINT_STEADY_ARMS "gunpoint_steady_arms"
+#define TRAIT_GUNPOINT_COORDINATED_HANDS "gunpoint_coordinated_hands"
+#define TRAIT_GUNPOINT_STEELED_NERVES "gunpoint_steeled_nerves"
+
 /// Mobs with this trait can never be hit by laser projectiles, meaning the projectiles will just go through.
 #define TRAIT_UNHITTABLE_BY_LASERS "unhittable_by_lasers"
 
@@ -1299,6 +1307,12 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_ELEVATED_TURF "elevated_turf"
 /// Projectiles targeted at this object will hit it regardless of density or layer.
 #define TRAIT_PROJECTILE_SINK "projectile_sink"
+#define TRAIT_EXECUTION_SHOT "execution_shot"
+#define TRAIT_EXECUTION_BLAST "execution_blast"
+#define TRAIT_EXECUTION_ROCKET "execution_rocket"
+#define TRAIT_CRIPPLING_SHOT "crippling_shot"
+#define TRAIT_CRIPPLING_BLAST "crippling_blast"
+#define TRAIT_DISORIENTING_SHOT "disorienting_shot"
 /// changelings with this trait can no longer talk over the hivemind
 #define TRAIT_CHANGELING_HIVEMIND_MUTE "ling_mute"
 /// This guy is a hulk! (Bulky and green, lacks tact)

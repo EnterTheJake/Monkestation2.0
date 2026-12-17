@@ -59,6 +59,7 @@
 	give_alias()
 	forge_objectives()
 	owner.current.add_personality(/datum/personality/callous)
+	ADD_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	. = ..()
 	equip_op()
 	if(send_to_spawnpoint)
@@ -99,6 +100,10 @@
 
 /datum/antagonist/nukeop/get_team()
 	return nuke_team
+
+/datum/antagonist/nukeop/on_removal()
+	REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
+	return ..()
 
 /datum/antagonist/nukeop/apply_innate_effects(mob/living/mob_override)
 	add_team_hud(mob_override || owner.current, /datum/antagonist/nukeop)

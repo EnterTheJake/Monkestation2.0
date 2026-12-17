@@ -27,6 +27,9 @@
 		var/obj/item/item_source = source
 		if(!item_source.can_mob_unequip(user))
 			return COMPONENT_CANCEL_MOUSEDROP_ONTO
+		if(HAS_TRAIT(user, TRAIT_GUNPOINT_SLOW_GEAR))
+			INVOKE_ASYNC(item_source, TYPE_PROC_REF(/obj/item, attempt_pickup), user)
+			return COMPONENT_CANCEL_MOUSEDROP_ONTO
 
 	if(over == user)
 		INVOKE_ASYNC(user, TYPE_PROC_REF(/mob, put_in_hands), source)

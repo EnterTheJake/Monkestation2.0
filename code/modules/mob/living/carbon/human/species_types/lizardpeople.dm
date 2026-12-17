@@ -85,7 +85,8 @@
 		SPECIES_PERK_NAME = "Cold-blooded",
 		SPECIES_PERK_DESC = "Lizardpeople have higher tolerance for hot temperatures, but lower \
 			tolerance for cold temperatures. Additionally, they cannot self-regulate their body temperature - \
-			they are as cold or as warm as the environment around them is. Stay warm!",
+			they are as cold or as warm as the environment around them is. Stay warm! \
+			Their cold blood keeps them steady at gunpoint, making them better at holding people up and harder to hold up.",
 	))
 
 	return to_add

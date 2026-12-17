@@ -39,6 +39,15 @@
 		The Favorite Vassal gains brawn and a massive increase in brute damage from punching."
 	joinable_clan = FALSE
 
+/datum/bloodsucker_clan/brujah/New(datum/antagonist/bloodsucker/owner_datum)
+	. = ..()
+	ADD_TRAIT(bloodsuckerdatum.owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
+
+/datum/bloodsucker_clan/brujah/Destroy(force)
+	if(bloodsuckerdatum?.owner)
+		REMOVE_TRAIT(bloodsuckerdatum.owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
+	return ..()
+
 /datum/bloodsucker_clan/tzimisce
 	name = CLAN_TZIMISCE
 	description = "The Tzimisce Clan has no knowledge about it. \n\

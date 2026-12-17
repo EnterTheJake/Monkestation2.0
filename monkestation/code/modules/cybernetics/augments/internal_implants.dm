@@ -119,6 +119,7 @@
 	implant_overlay = null
 	implant_color = null
 	slot = ORGAN_SLOT_BRAIN_ANTISTUN
+	organ_traits = list(TRAIT_GUNPOINT_STEELED_NERVES)
 
 	var/static/list/signalCache = list(
 		COMSIG_LIVING_STATUS_STUN,

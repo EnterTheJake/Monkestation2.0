@@ -402,6 +402,7 @@
 	return ..()
 
 /datum/antagonist/heretic/on_removal()
+	REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	UnregisterSignal(SSdcs, COMSIG_GLOB_MONSTER_HUNTER_QUERY)
 	UnregisterSignal(owner, COMSIG_OOZELING_REVIVED)
 
@@ -482,6 +483,10 @@
 /// Adds an overlay to the heretic
 /datum/antagonist/heretic/proc/update_heretic_aura()
 	SIGNAL_HANDLER
+	if(should_show_aura())
+		ADD_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
+	else
+		REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	if(!QDELETED(owner.current))
 		owner.current.update_appearance(UPDATE_OVERLAYS)
 	return TRUE

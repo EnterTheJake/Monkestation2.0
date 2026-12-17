@@ -1,3 +1,5 @@
+#define EXECUTION_ROCKET_RANGE 100
+
 /obj/projectile/bullet/gyro
 	name ="explosive bolt"
 	icon_state= "bolter"
@@ -29,6 +31,10 @@
 			gibbed_dude.say("Is that a fucking ro-", forced = "hit by rocket")
 	..()
 
+	if(HAS_TRAIT(src, TRAIT_EXECUTION_ROCKET) && isliving(target))
+		new /obj/effect/immovablerod/wizard/execution(get_turf(target), get_ranged_target_turf(target, angle2dir(angle), EXECUTION_ROCKET_RANGE), null, FALSE, target, EXECUTION_ROCKET_RANGE)
+		return BULLET_ACT_HIT
+
 	do_boom(target)
 	if(anti_armour_damage && ismecha(target))
 		var/obj/vehicle/sealed/mecha/M = target
@@ -37,6 +43,46 @@
 		var/mob/living/silicon/S = target
 		S.take_overall_damage(anti_armour_damage*0.75, anti_armour_damage*0.25)
 	return BULLET_ACT_HIT
+
+/obj/effect/immovablerod/wizard/execution
+	name = "\improper HE rocket"
+	desc = "Boom, eventually."
+	icon = 'icons/obj/weapons/guns/projectiles.dmi'
+	icon_state = "missile"
+
+/obj/effect/immovablerod/wizard/execution/Initialize(mapload, atom/target_atom, atom/specific_target, force_looping, mob/living/wizard, max_distance, damage_bonus)
+	. = ..()
+	transform = turn(transform, get_angle(src, destination_turf))
+	wizard.emote("scream")
+	playsound(src, 'sound/effects/podwoosh.ogg', 100, FALSE)
+	GLOB.move_manager.move_towards(src, destination_turf, delay = 0.75)
+
+/obj/effect/immovablerod/wizard/execution/set_wizard(mob/living/wizard)
+	. = ..()
+	REMOVE_TRAIT(wizard, TRAIT_GODMODE, REF(src))
+	wizard.add_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED), REF(src))
+	vis_contents += wizard
+
+/obj/effect/immovablerod/wizard/execution/eject_wizard()
+	var/mob/living/victim = our_wizard?.resolve()
+	if(victim)
+		victim.remove_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED), REF(src))
+	vis_contents.Cut()
+	return ..()
+
+/obj/effect/immovablerod/wizard/execution/penetrate(mob/living/penetrated)
+	penetrated.visible_message(
+		span_danger("[penetrated] is sent flying by [src]!"),
+		span_userdanger("[src] slams into you and sends you flying!"),
+		span_danger("You hear a heavy thud!"),
+	)
+	penetrated.Knockdown(3 SECONDS)
+	penetrated.throw_at(get_edge_target_turf(penetrated, turn(dir, pick(-90, -45, 45, 90))), 10, 4, force = MOVE_FORCE_EXTREMELY_STRONG)
+
+/obj/effect/immovablerod/wizard/execution/Destroy(force)
+	eject_wizard()
+	explosion(src, devastation_range = 5, heavy_impact_range = 10, light_impact_range = 15, flame_range = 18, flash_range = 18, explosion_cause = src)
+	return ..()
 
 /** This proc allows us to customize the conditions necesary for the rocket to detonate, allowing for different explosions for living targets, turf targets,
 among other potential differences. This granularity is helpful for things like the special rockets mechs use. */
@@ -216,3 +262,5 @@ among other potential differences. This granularity is helpful for things like t
 		M.ignite_mob()
 	else if(isturf(target))
 		impact_effect_type = /obj/effect/temp_visual/impact_effect/red_laser/wall
+
+#undef EXECUTION_ROCKET_RANGE

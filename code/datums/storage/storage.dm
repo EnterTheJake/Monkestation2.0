@@ -772,6 +772,9 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			var/obj/item/item_parent = parent
 			if(!item_parent.can_mob_unequip(user))
 				return COMPONENT_CANCEL_MOUSEDROP_ONTO
+			if(HAS_TRAIT(user, TRAIT_GUNPOINT_SLOW_GEAR))
+				INVOKE_ASYNC(item_parent, TYPE_PROC_REF(/obj/item, attempt_pickup), user)
+				return COMPONENT_CANCEL_MOUSEDROP_ONTO
 
 		var/atom/movable/screen/inventory/hand/hand = over_object
 		user.putItemFromInventoryInHandIfPossible(parent, hand.held_index)
@@ -948,7 +951,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		return FALSE
 
 	// If we're quickdrawing boys
-	if(quickdraw && !to_show.get_active_held_item())
+	if(quickdraw && !to_show.get_active_held_item() && !HAS_TRAIT(to_show, TRAIT_GUNPOINT_SLOW_GEAR))
 		var/obj/item/to_remove = locate() in real_location
 		if(!to_remove)
 			return TRUE

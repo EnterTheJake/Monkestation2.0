@@ -30,7 +30,7 @@ GLOBAL_LIST_EMPTY(wizard_spellbook_purchases_by_key)
 
 /datum/antagonist/wizard/on_gain()
 	. = ..()
-	ADD_TRAIT(owner, TRAIT_CANT_SIGN_SPELLS, REF(src))
+	owner.add_traits(list(TRAIT_CANT_SIGN_SPELLS, TRAIT_NOFEAR_HOLDUPS), REF(src))
 
 /datum/antagonist/wizard/on_removal()
 	REMOVE_TRAITS_IN(owner, REF(src))

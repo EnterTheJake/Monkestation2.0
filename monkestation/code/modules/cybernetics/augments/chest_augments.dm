@@ -554,6 +554,7 @@
 
 	visual_implant = TRUE
 	bodypart_overlay = /datum/bodypart_overlay/simple/dualwield
+	organ_traits = list(TRAIT_GUNPOINT_COORDINATED_HANDS)
 
 /obj/item/organ/internal/cyberimp/chest/dualwield/on_insert(mob/living/carbon/organ_owner, special)
 	. = ..()

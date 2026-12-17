@@ -177,6 +177,81 @@
 	owner.remove_status_effect(/datum/status_effect/grouped/surrender, REF(src))
 	return ..()
 
+/datum/status_effect/gunpoint_nerve
+	id = "gunpoint_nerve"
+	duration = STATUS_EFFECT_PERMANENT
+	tick_interval = STATUS_EFFECT_NO_TICK
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = null
+
+/datum/status_effect/gunpoint_nerve/on_apply()
+	RegisterSignal(owner, COMSIG_HUMAN_DISARM_HIT, PROC_REF(shaken))
+	RegisterSignal(owner, COMSIG_MOB_APPLY_DAMAGE, PROC_REF(on_damaged))
+	return TRUE
+
+/datum/status_effect/gunpoint_nerve/on_remove()
+	UnregisterSignal(owner, list(COMSIG_HUMAN_DISARM_HIT, COMSIG_MOB_APPLY_DAMAGE))
+
+/datum/status_effect/gunpoint_nerve/proc/on_damaged(datum/source, damage_amount, damagetype, def_zone, blocked, wound_bonus, bare_wound_bonus, sharpness, attack_direction)
+	SIGNAL_HANDLER
+
+	if(attack_direction)
+		shaken()
+
+/datum/status_effect/gunpoint_nerve/proc/shaken()
+	SIGNAL_HANDLER
+
+	qdel(src)
+
+/datum/status_effect/gunpoint_nerve/windup
+	id = "gunpoint_windup"
+	tick_interval = 0.2 SECONDS
+	var/mob/living/target
+
+/datum/status_effect/gunpoint_nerve/windup/on_creation(mob/living/new_owner, mob/living/target)
+	src.target = target
+	return ..()
+
+/datum/status_effect/gunpoint_nerve/windup/on_apply()
+	. = ..()
+	RegisterSignal(owner, COMSIG_ATOM_HITBY, PROC_REF(shaken))
+
+/datum/status_effect/gunpoint_nerve/windup/on_remove()
+	. = ..()
+	UnregisterSignal(owner, COMSIG_ATOM_HITBY)
+	target = null
+
+/datum/status_effect/gunpoint_nerve/windup/tick(seconds_between_ticks)
+	if(owner.IsKnockdown() || owner.has_status_effect(/datum/status_effect/staggered) || !can_see(owner, target, GUNPOINT_HELD_UP_STRAY_RANGE))
+		qdel(src)
+
+/datum/status_effect/gunpoint_nerve/frozen
+	id = "gunpoint_frozen"
+	duration = GUNPOINT_FREEZE_DURATION
+
+/datum/status_effect/gunpoint_nerve/frozen/on_apply()
+	if(owner.check_stun_immunity(CANSTUN))
+		return FALSE
+	. = ..()
+	owner.add_traits(list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED), TRAIT_STATUS_EFFECT(id))
+
+/datum/status_effect/gunpoint_nerve/frozen/on_damaged(datum/source, damage_amount)
+	if(damage_amount > 0)
+		shaken()
+
+/datum/status_effect/gunpoint_nerve/frozen/on_remove()
+	. = ..()
+	owner.remove_traits(list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED), TRAIT_STATUS_EFFECT(id))
+
+/datum/status_effect/gunpoint_nerve/surrendered
+	id = "gunpoint_surrendered"
+	duration = 20 SECONDS
+
+/datum/status_effect/gunpoint_nerve/surrendered/on_remove()
+	. = ..()
+	if(duration > world.time)
+		owner.AdjustParalyzed(world.time - duration)
+
 // holdup is for the person aiming
 /datum/status_effect/holdup
 	id = "holdup"

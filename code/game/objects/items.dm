@@ -639,6 +639,11 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", "Object")
 			if(!do_after(user, 30 * grav_power, src))
 				return
 
+	if(HAS_TRAIT(user, TRAIT_GUNPOINT_SLOW_GEAR) && get(loc, /mob) == user && !user.is_holding(src))
+		user.visible_message(span_warning("[user] is slowly reaching for [src]..."), span_notice("You slowly reach for [src]..."))
+		if(!do_after(user, 5 SECONDS, src))
+			return
+
 	//If the item is in a storage item, take it out
 	var/outside_storage = !loc.atom_storage
 	var/turf/storage_turf
