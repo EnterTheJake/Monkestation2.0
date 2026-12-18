@@ -50,6 +50,7 @@
 	var/dual_wield_spread = 24 //additional spread when dual wielding
 	///Can we hold up our target with this? Default to yes
 	var/can_hold_up = TRUE
+	var/quick_holdup = FALSE
 
 	/// Just 'slightly' snowflakey way to modify projectile damage for projectiles fired from this gun.
 	var/projectile_damage_multiplier = 1
@@ -96,6 +97,17 @@
 
 	if(has_manufacturer)
 		give_manufacturer_examine()
+
+/obj/item/gun/equipped(mob/user, slot, initial)
+	. = ..()
+	if(can_hold_up && (slot & ITEM_SLOT_HANDS))
+		RegisterSignal(user, COMSIG_MOB_EXAMINING, PROC_REF(holdup_preview), override = TRUE)
+	else
+		UnregisterSignal(user, COMSIG_MOB_EXAMINING)
+
+/obj/item/gun/dropped(mob/user, silent)
+	. = ..()
+	UnregisterSignal(user, COMSIG_MOB_EXAMINING)
 
 /obj/item/gun/Destroy()
 	if(isobj(pin)) //Can still be the initial path, then we skip
@@ -305,8 +317,11 @@
 		balloon_alert(user, "can't hold yourself up!")
 		return ITEM_INTERACT_BLOCKING
 
-	if(do_after(user, 0.5 SECONDS, interacting_with))
-		user.AddComponent(/datum/component/gunpoint, interacting_with, src)
+	if(user.has_status_effect(/datum/status_effect/gunpoint_nerve/windup))
+		balloon_alert(user, "already aiming!")
+		return ITEM_INTERACT_BLOCKING
+
+	start_holdup(user, interacting_with)
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/gun/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)

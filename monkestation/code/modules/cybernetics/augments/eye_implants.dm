@@ -75,6 +75,7 @@
 	icon_state = "eye_implant_security"
 	HUD_type = DATA_HUD_SECURITY_ADVANCED
 	HUD_trait = TRAIT_SECURITY_HUD
+	organ_traits = list(TRAIT_GUNPOINT_AIM_ASSIST)
 
 /obj/item/organ/internal/cyberimp/eyes/hud/diagnostic
 	name = "diagnostic HUD implant"

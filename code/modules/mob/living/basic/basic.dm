@@ -144,6 +144,8 @@
 	if(!real_name)
 		real_name = name
 
+	ADD_TRAIT(src, TRAIT_NOFEAR_HOLDUPS, ROUNDSTART_TRAIT)
+
 	// MONKESTATION ADDITION START
 	if(length(weather_immunities))
 		add_traits(weather_immunities, ROUNDSTART_TRAIT)

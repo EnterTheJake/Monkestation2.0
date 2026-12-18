@@ -171,11 +171,127 @@
 
 /datum/status_effect/grouped/heldup/on_apply()
 	owner.apply_status_effect(/datum/status_effect/grouped/surrender, REF(src))
+	RegisterSignal(owner, COMSIG_MOVABLE_USING_RADIO, PROC_REF(block_radio))
+	RegisterSignal(owner, COMSIG_LIVING_TRY_SPEECH, PROC_REF(block_radio_speech))
 	return ..()
 
 /datum/status_effect/grouped/heldup/on_remove()
 	owner.remove_status_effect(/datum/status_effect/grouped/surrender, REF(src))
+	UnregisterSignal(owner, list(COMSIG_MOVABLE_USING_RADIO, COMSIG_LIVING_TRY_SPEECH))
 	return ..()
+
+/datum/status_effect/grouped/heldup/proc/block_radio(datum/source, obj/item/radio/radio)
+	SIGNAL_HANDLER
+
+	to_chat(owner, span_warning("You're too nervous to call for help!"))
+	return COMPONENT_CANNOT_USE_RADIO
+
+/datum/status_effect/grouped/heldup/proc/block_radio_speech(datum/source, message)
+	SIGNAL_HANDLER
+
+	var/list/message_mods = list()
+	owner.get_message_mods(message, message_mods)
+	var/radio_mode = message_mods[RADIO_EXTENSION]
+	if(!message_mods[MODE_HEADSET] && !GLOB.radiochannels[radio_mode] && !(radio_mode in list(MODE_DEPARTMENT, MODE_INTERCOM, MODE_R_HAND, MODE_L_HAND)))
+		return
+	to_chat(owner, span_warning("You're too nervous to call for help!"))
+	return COMPONENT_CANNOT_SPEAK
+
+/datum/status_effect/gunpoint_nerve
+	id = "gunpoint_nerve"
+	duration = STATUS_EFFECT_PERMANENT
+	tick_interval = STATUS_EFFECT_NO_TICK
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = null
+
+/datum/status_effect/gunpoint_nerve/on_apply()
+	RegisterSignal(owner, COMSIG_HUMAN_DISARM_HIT, PROC_REF(shaken))
+	RegisterSignal(owner, COMSIG_MOB_APPLY_DAMAGE, PROC_REF(on_damaged))
+	return TRUE
+
+/datum/status_effect/gunpoint_nerve/on_remove()
+	UnregisterSignal(owner, list(COMSIG_HUMAN_DISARM_HIT, COMSIG_MOB_APPLY_DAMAGE))
+
+/datum/status_effect/gunpoint_nerve/proc/on_damaged(datum/source, damage_amount, damagetype, def_zone, blocked, wound_bonus, bare_wound_bonus, sharpness, attack_direction)
+	SIGNAL_HANDLER
+
+	if(attack_direction)
+		shaken()
+
+/datum/status_effect/gunpoint_nerve/proc/shaken()
+	SIGNAL_HANDLER
+
+	qdel(src)
+
+/datum/status_effect/gunpoint_nerve/windup
+	id = "gunpoint_windup"
+	tick_interval = 0.2 SECONDS
+	var/mob/living/target
+
+/datum/status_effect/gunpoint_nerve/windup/on_creation(mob/living/new_owner, mob/living/target)
+	src.target = target
+	return ..()
+
+/datum/status_effect/gunpoint_nerve/windup/on_apply()
+	. = ..()
+	RegisterSignal(owner, COMSIG_ATOM_HITBY, PROC_REF(shaken))
+
+/datum/status_effect/gunpoint_nerve/windup/on_remove()
+	. = ..()
+	UnregisterSignal(owner, COMSIG_ATOM_HITBY)
+	target = null
+
+/datum/status_effect/gunpoint_nerve/windup/tick(seconds_between_ticks)
+	if(owner.IsKnockdown() || owner.pulledby || owner.has_status_effect(/datum/status_effect/staggered) || !can_see(owner, target, GUNPOINT_SHOOTER_STRAY_RANGE))
+		qdel(src)
+
+/datum/status_effect/gunpoint_nerve/frozen
+	id = "gunpoint_frozen"
+	duration = GUNPOINT_FREEZE_DURATION
+
+/datum/status_effect/gunpoint_nerve/frozen/on_apply()
+	if(owner.check_stun_immunity(CANSTUN))
+		return FALSE
+	. = ..()
+	owner.add_traits(list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED), TRAIT_STATUS_EFFECT(id))
+
+/datum/status_effect/gunpoint_nerve/frozen/on_damaged(datum/source, damage_amount)
+	if(damage_amount > 0)
+		shaken()
+
+/datum/status_effect/gunpoint_nerve/frozen/on_remove()
+	. = ..()
+	owner.remove_traits(list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED), TRAIT_STATUS_EFFECT(id))
+
+/datum/status_effect/gunpoint_nerve/surrendered
+	id = "gunpoint_surrendered"
+	duration = 20 SECONDS
+
+/datum/status_effect/gunpoint_nerve/surrendered/on_remove()
+	. = ..()
+	if(duration > world.time)
+		owner.AdjustParalyzed(world.time - duration)
+
+/datum/status_effect/grouped/gunpoint_cowed
+	id = "gunpoint_cowed"
+	duration = STATUS_EFFECT_PERMANENT
+	tick_interval = 0.2 SECONDS
+	var/forced_walk = FALSE
+
+/datum/status_effect/grouped/gunpoint_cowed/on_apply()
+	owner.add_traits(list(TRAIT_NO_SPRINT, TRAIT_GUNPOINT_SLOW_GEAR), TRAIT_STATUS_EFFECT(id))
+	tick()
+	return TRUE
+
+/datum/status_effect/grouped/gunpoint_cowed/on_remove()
+	owner.remove_traits(list(TRAIT_NO_SPRINT, TRAIT_GUNPOINT_SLOW_GEAR), TRAIT_STATUS_EFFECT(id))
+	if(forced_walk && owner.m_intent == MOVE_INTENT_WALK)
+		owner.set_move_intent(MOVE_INTENT_RUN)
+
+/datum/status_effect/grouped/gunpoint_cowed/tick(seconds_between_ticks)
+	if(owner.m_intent != MOVE_INTENT_WALK)
+		forced_walk = TRUE
+		owner.set_move_intent(MOVE_INTENT_WALK)
 
 // holdup is for the person aiming
 /datum/status_effect/holdup

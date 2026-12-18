@@ -58,6 +58,16 @@
 
 	found_uplink.become_contractor()
 
+/datum/antagonist/traitor/contractor/apply_innate_effects(mob/living/mob_override)
+	. = ..()
+	var/mob/living/target = mob_override || owner.current
+	target.faction |= ROLE_SYNDICATE
+
+/datum/antagonist/traitor/contractor/remove_innate_effects(mob/living/mob_override)
+	. = ..()
+	var/mob/living/target = mob_override || owner.current
+	target.faction -= ROLE_SYNDICATE
+
 /datum/antagonist/traitor/contractor/forge_traitor_objectives()
 	var/datum/objective/contractor_total/contract_objective = new
 	contract_objective.owner = owner

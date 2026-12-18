@@ -14,6 +14,7 @@
 	left_arm_organ_slot = ORGAN_SLOT_LEFT_ARM_MUSCLE
 
 	actions_types = list()
+	organ_traits = list(TRAIT_GUNPOINT_STEADY_ARMS)
 
 	///The amount of damage dealt by the empowered attack.
 	var/punch_damage = 5
@@ -182,6 +183,7 @@
 	icon_state = "hand_implant"
 	implant_overlay = "hand_implant_overlay"
 	implant_color = "#750137"
+	organ_traits = list(TRAIT_GUNPOINT_AIM_ASSIST)
 
 	var/atom/movable/screen/cybernetics/ammo_counter/counter_ref
 	var/obj/item/gun/our_gun

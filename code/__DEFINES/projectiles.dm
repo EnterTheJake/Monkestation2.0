@@ -112,8 +112,12 @@
 // The caliber used by the mining doublebarrel
 #define MINER_SHOTGUN "kinetic shotgun"
 
-/// For gunpoints, how many tiles around the target the shooter can roam without losing their shot
-#define GUNPOINT_SHOOTER_STRAY_RANGE 2
+/// For gunpoints, how many tiles away the shooter can start a hold-up from
+#define GUNPOINT_SHOOTER_STRAY_RANGE 3
+#define GUNPOINT_HELD_UP_STRAY_RANGE 6
+#define GUNPOINT_FREEZE_DURATION (3 SECONDS)
+#define GUNPOINT_CRIPPLE_DURATION (1 MINUTES)
+#define GUNPOINT_BLAST_THROW_RANGE 8
 
 /// A spark will be generated for each THIS amount of damage dealt to a robotic limb by a projectile.
 #define PROJECTILE_DAMAGE_PER_ROBOTIC_SPARK 20

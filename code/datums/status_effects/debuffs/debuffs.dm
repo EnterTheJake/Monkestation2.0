@@ -496,6 +496,33 @@
 /datum/status_effect/neck_slice/get_examine_text()
 	return span_warning("[owner.p_their(TRUE)] neck is cut and is bleeding profusely!")
 
+/datum/status_effect/throat_shot
+	id = "throat_shot"
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = null
+	remove_on_fullheal = TRUE
+	duration = 10 MINUTES
+	tick_interval = STATUS_EFFECT_NO_TICK
+
+/datum/status_effect/throat_shot/on_apply()
+	ADD_TRAIT(owner, TRAIT_MUTE, TRAIT_STATUS_EFFECT(id))
+	RegisterSignal(owner, COMSIG_LIVING_TRY_SPEECH, PROC_REF(on_try_speech))
+	return TRUE
+
+/datum/status_effect/throat_shot/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_MUTE, TRAIT_STATUS_EFFECT(id))
+	UnregisterSignal(owner, COMSIG_LIVING_TRY_SPEECH)
+
+/datum/status_effect/throat_shot/proc/on_try_speech(mob/living/source, message, ignore_spam, forced)
+	SIGNAL_HANDLER
+
+	if(!forced)
+		to_chat(owner, span_warning("Your vocal cords are swollen shut from the bullet. You can't speak!"))
+	return COMPONENT_CANNOT_SPEAK
+
+/datum/status_effect/throat_shot/get_examine_text()
+	return span_warning("[owner.p_They()] [owner.p_have()] a bullet hole in [owner.p_their()] throat!")
+
 /mob/living/proc/apply_necropolis_curse(set_curse)
 	var/datum/status_effect/necropolis_curse/C = has_status_effect(/datum/status_effect/necropolis_curse)
 	if(!set_curse)
