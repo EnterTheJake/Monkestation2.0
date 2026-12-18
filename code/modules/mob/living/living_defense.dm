@@ -149,9 +149,7 @@
 		if(HAS_TRAIT(proj, TRAIT_DISORIENTING_SHOT))
 			set_confusion_if_lower(5 SECONDS)
 			drop_all_held_items()
-		var/obj/item/bodypart/crippled_limb
-		if(HAS_TRAIT(proj, TRAIT_CRIPPLING_SHOT))
-			crippled_limb = get_bodypart(check_hit_limb_zone_name(def_zone))
+		var/obj/item/bodypart/crippled_limb = HAS_TRAIT(proj, TRAIT_CRIPPLING_SHOT) && get_bodypart(check_hit_limb_zone_name(def_zone))
 		if(crippled_limb)
 			var/crippling_wound = WOUND_PIERCE
 			if(proj.damage_type == BURN)
@@ -164,7 +162,7 @@
 			else if(crippled_limb.body_zone in GLOB.limb_zones)
 				ADD_TRAIT(crippled_limb, TRAIT_PARALYSIS, TRAIT_CRIPPLING_SHOT)
 				addtimer(TRAIT_CALLBACK_REMOVE(crippled_limb, TRAIT_PARALYSIS, TRAIT_CRIPPLING_SHOT), GUNPOINT_CRIPPLE_DURATION)
-				if(istype(crippled_limb, /obj/item/bodypart/leg))
+				if(crippled_limb.body_zone in GLOB.leg_zones)
 					Paralyze(2 SECONDS)
 		if(HAS_TRAIT(proj, TRAIT_CRIPPLING_BLAST) && !throwing)
 			throw_at(get_edge_target_turf(src, angle2dir(proj.angle)), GUNPOINT_BLAST_THROW_RANGE, 4, force = MOVE_FORCE_EXTREMELY_STRONG)

@@ -32,7 +32,7 @@
 	..()
 
 	if(HAS_TRAIT(src, TRAIT_EXECUTION_ROCKET) && isliving(target))
-		new /obj/effect/immovablerod/wizard/execution(get_turf(target), get_ranged_target_turf(target, angle2dir(angle), EXECUTION_ROCKET_RANGE), null, FALSE, target, EXECUTION_ROCKET_RANGE)
+		new /obj/effect/immovablerod/execution(get_turf(target), get_ranged_target_turf(target, angle2dir(angle), EXECUTION_ROCKET_RANGE), null, FALSE, target)
 		return BULLET_ACT_HIT
 
 	do_boom(target)
@@ -44,33 +44,28 @@
 		S.take_overall_damage(anti_armour_damage*0.75, anti_armour_damage*0.25)
 	return BULLET_ACT_HIT
 
-/obj/effect/immovablerod/wizard/execution
+/obj/effect/immovablerod/execution
 	name = "\improper HE rocket"
 	desc = "Boom, eventually."
 	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "missile"
+	notify = FALSE
+	dnd_style_level_up = FALSE
+	can_suplex = FALSE
+	var/datum/weakref/victim_ref
 
-/obj/effect/immovablerod/wizard/execution/Initialize(mapload, atom/target_atom, atom/specific_target, force_looping, mob/living/wizard, max_distance, damage_bonus)
+/obj/effect/immovablerod/execution/Initialize(mapload, atom/target_atom, atom/specific_target, force_looping, mob/living/victim)
 	. = ..()
+	victim_ref = WEAKREF(victim)
+	victim.forceMove(src)
+	victim.add_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED, TRAIT_NO_TRANSFORM), REF(src))
+	vis_contents += victim
 	transform = turn(transform, get_angle(src, destination_turf))
-	wizard.emote("scream")
+	victim.emote("scream")
 	playsound(src, 'sound/effects/podwoosh.ogg', 100, FALSE)
 	GLOB.move_manager.move_towards(src, destination_turf, delay = 0.75)
 
-/obj/effect/immovablerod/wizard/execution/set_wizard(mob/living/wizard)
-	. = ..()
-	REMOVE_TRAIT(wizard, TRAIT_GODMODE, REF(src))
-	wizard.add_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED), REF(src))
-	vis_contents += wizard
-
-/obj/effect/immovablerod/wizard/execution/eject_wizard()
-	var/mob/living/victim = our_wizard?.resolve()
-	if(victim)
-		victim.remove_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED), REF(src))
-	vis_contents.Cut()
-	return ..()
-
-/obj/effect/immovablerod/wizard/execution/penetrate(mob/living/penetrated)
+/obj/effect/immovablerod/execution/penetrate(mob/living/penetrated)
 	penetrated.visible_message(
 		span_danger("[penetrated] is sent flying by [src]!"),
 		span_userdanger("[src] slams into you and sends you flying!"),
@@ -79,8 +74,12 @@
 	penetrated.Knockdown(3 SECONDS)
 	penetrated.throw_at(get_edge_target_turf(penetrated, turn(dir, pick(-90, -45, 45, 90))), 10, 4, force = MOVE_FORCE_EXTREMELY_STRONG)
 
-/obj/effect/immovablerod/wizard/execution/Destroy(force)
-	eject_wizard()
+/obj/effect/immovablerod/execution/Destroy(force)
+	var/mob/living/victim = victim_ref?.resolve()
+	if(victim)
+		victim.remove_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED, TRAIT_NO_TRANSFORM), REF(src))
+		victim.forceMove(get_turf(src))
+	vis_contents.Cut()
 	explosion(src, devastation_range = 5, heavy_impact_range = 10, light_impact_range = 15, flame_range = 18, flash_range = 18, explosion_cause = src)
 	return ..()
 

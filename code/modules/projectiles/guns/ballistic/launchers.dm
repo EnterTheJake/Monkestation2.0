@@ -101,7 +101,7 @@
 		return
 	return ..()
 
-/obj/item/gun/ballistic/rocketlauncher/holdup_preview(mob/living/source, atom/target, list/examine_strings)
+/obj/item/gun/ballistic/rocketlauncher/holdup_preview(mob/living/source, mob/living/target, list/examine_strings)
 	if(HAS_MIND_TRAIT(source, TRAIT_EXECUTION_ROCKET_USED))
 		return
 	return ..()
