@@ -33,9 +33,15 @@
 
 	if(HAS_TRAIT(src, TRAIT_EXECUTION_ROCKET) && isliving(target))
 		var/turf/target_turf = get_turf(target)
-		var/turf/flight_end = get_ranged_target_turf_direct(target_turf, get_step(target_turf, angle2dir(angle)) || target_turf, EXECUTION_ROCKET_RANGE)
-		new /obj/effect/immovablerod/execution(target_turf, flight_end, null, FALSE, target)
-		return BULLET_ACT_HIT
+		var/turf/flight_end = target_turf
+		for(var/i in 1 to EXECUTION_ROCKET_RANGE)
+			var/turf/next_turf = get_step(flight_end, angle2dir(angle))
+			if(isnull(next_turf))
+				break
+			flight_end = next_turf
+		var/obj/effect/immovablerod/execution/rod = new(target_turf, flight_end, null, FALSE, target)
+		if(!QDELETED(rod))
+			return BULLET_ACT_HIT
 
 	do_boom(target)
 	if(anti_armour_damage && ismecha(target))
@@ -55,17 +61,21 @@
 	dnd_style_level_up = FALSE
 	can_suplex = FALSE
 	var/datum/weakref/victim_ref
+	var/static/list/ride_traits = list(TRAIT_BOMBIMMUNE, TRAIT_INCAPACITATED, TRAIT_MOVE_FLYING, TRAIT_MOVE_PHASING, TRAIT_NO_TELEPORT, TRAIT_NO_TRANSFORM)
 
 /obj/effect/immovablerod/execution/Initialize(mapload, atom/target_atom, atom/specific_target, force_looping, mob/living/victim)
 	. = ..()
+	if(!buckle_mob(victim, force = TRUE))
+		return INITIALIZE_HINT_QDEL
 	victim_ref = WEAKREF(victim)
-	victim.forceMove(src)
-	victim.add_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED, TRAIT_NO_TRANSFORM), REF(src))
-	vis_contents += victim
+	victim.add_traits(ride_traits, REF(src))
 	transform = turn(transform, get_angle(src, destination_turf))
 	victim.emote("scream")
 	playsound(src, 'sound/effects/podwoosh.ogg', 100, FALSE)
 	GLOB.move_manager.move_towards(src, destination_turf, delay = 0.75)
+
+/obj/effect/immovablerod/execution/user_unbuckle_mob(mob/living/buckled_mob, mob/user)
+	return
 
 /obj/effect/immovablerod/execution/penetrate(mob/living/penetrated)
 	penetrated.visible_message(
@@ -90,9 +100,9 @@
 /obj/effect/immovablerod/execution/Destroy(force)
 	var/mob/living/victim = victim_ref?.resolve()
 	if(victim)
-		victim.remove_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED, TRAIT_NO_TRANSFORM), REF(src))
+		victim.remove_traits(ride_traits, REF(src))
+		unbuckle_mob(victim, force = TRUE)
 		victim.forceMove(get_turf(src))
-	vis_contents.Cut()
 	return ..()
 
 /** This proc allows us to customize the conditions necesary for the rocket to detonate, allowing for different explosions for living targets, turf targets,
