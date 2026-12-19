@@ -118,6 +118,13 @@
 #define GUNPOINT_FREEZE_DURATION (3 SECONDS)
 #define GUNPOINT_CRIPPLE_DURATION (1 MINUTES)
 #define GUNPOINT_BLAST_THROW_RANGE 8
+#define GUNPOINT_SIDEARM(gun) (gun.weapon_weight == WEAPON_LIGHT && gun.w_class <= WEIGHT_CLASS_NORMAL)
+#define GUNPOINT_LIMB_THREAT(target) list("If it hits, walking away costs you a leg and fighting back costs you an arm.", "If [target.p_they()] fight[target.p_s()] back or walk[target.p_s()] away, your shot will cripple one of [target.p_their()] limbs.")
+#define GUNPOINT_EXECUTION_THREAT(shooter) list("Execution stance", "[shooter] is about to EXECUTE you!", "That shot WILL kill you.")
+#define GUNPOINT_REASON_FIRED "shooter fired"
+#define GUNPOINT_REASON_FLED "target fled"
+#define GUNPOINT_REASON_FOUGHT "target fought back"
+#define GUNPOINT_REASON_FLINCHED "shooter flinched"
 
 /// A spark will be generated for each THIS amount of damage dealt to a robotic limb by a projectile.
 #define PROJECTILE_DAMAGE_PER_ROBOTIC_SPARK 20

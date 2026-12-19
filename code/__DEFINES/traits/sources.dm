@@ -383,3 +383,5 @@
 
 /// From grabbing someone
 #define GRABBING_TRAIT "grabbing"
+
+#define GUNPOINT_TRAIT "gunpoint"

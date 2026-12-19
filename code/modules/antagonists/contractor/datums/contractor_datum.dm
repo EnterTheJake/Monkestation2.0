@@ -61,12 +61,12 @@
 /datum/antagonist/traitor/contractor/apply_innate_effects(mob/living/mob_override)
 	. = ..()
 	var/mob/living/target = mob_override || owner.current
-	target.faction |= ROLE_SYNDICATE
+	ADD_TRAIT(target, TRAIT_SYNDICATE_SPEC_OPS, REF(src))
 
 /datum/antagonist/traitor/contractor/remove_innate_effects(mob/living/mob_override)
 	. = ..()
 	var/mob/living/target = mob_override || owner.current
-	target.faction -= ROLE_SYNDICATE
+	REMOVE_TRAIT(target, TRAIT_SYNDICATE_SPEC_OPS, REF(src))
 
 /datum/antagonist/traitor/contractor/forge_traitor_objectives()
 	var/datum/objective/contractor_total/contract_objective = new
