@@ -32,7 +32,9 @@
 	..()
 
 	if(HAS_TRAIT(src, TRAIT_EXECUTION_ROCKET) && isliving(target))
-		new /obj/effect/immovablerod/execution(get_turf(target), get_ranged_target_turf(target, angle2dir(angle), EXECUTION_ROCKET_RANGE), null, FALSE, target)
+		var/turf/target_turf = get_turf(target)
+		var/turf/flight_end = get_ranged_target_turf_direct(target_turf, get_step(target_turf, angle2dir(angle)) || target_turf, EXECUTION_ROCKET_RANGE)
+		new /obj/effect/immovablerod/execution(target_turf, flight_end, null, FALSE, target)
 		return BULLET_ACT_HIT
 
 	do_boom(target)
@@ -74,13 +76,23 @@
 	penetrated.Knockdown(3 SECONDS)
 	penetrated.throw_at(get_edge_target_turf(penetrated, turn(dir, pick(-90, -45, 45, 90))), 10, 4, force = MOVE_FORCE_EXTREMELY_STRONG)
 
+/obj/effect/immovablerod/execution/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	if(loc && (loc == destination_turf || z != destination_turf?.z))
+		detonate()
+		return
+	return ..()
+
+/obj/effect/immovablerod/execution/proc/detonate()
+	var/turf/blast_turf = get_turf(src)
+	qdel(src)
+	explosion(blast_turf, devastation_range = 5, heavy_impact_range = 10, light_impact_range = 15, flame_range = 18, flash_range = 18, explosion_cause = src)
+
 /obj/effect/immovablerod/execution/Destroy(force)
 	var/mob/living/victim = victim_ref?.resolve()
 	if(victim)
 		victim.remove_traits(list(TRAIT_NO_TELEPORT, TRAIT_FLOORED, TRAIT_NO_TRANSFORM), REF(src))
 		victim.forceMove(get_turf(src))
 	vis_contents.Cut()
-	explosion(src, devastation_range = 5, heavy_impact_range = 10, light_impact_range = 15, flame_range = 18, flash_range = 18, explosion_cause = src)
 	return ..()
 
 /** This proc allows us to customize the conditions necesary for the rocket to detonate, allowing for different explosions for living targets, turf targets,
