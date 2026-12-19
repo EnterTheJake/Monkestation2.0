@@ -145,29 +145,6 @@
 		immobilize = proj.immobilize,
 	)
 
-	if(armor_check < 100)
-		if(HAS_TRAIT(proj, TRAIT_DISORIENTING_SHOT))
-			set_confusion_if_lower(5 SECONDS)
-			drop_all_held_items()
-		if(HAS_TRAIT(proj, TRAIT_CRIPPLING_SHOT))
-			var/obj/item/bodypart/crippled_limb = get_bodypart(check_hit_limb_zone_name(def_zone))
-			if(!isnull(crippled_limb))
-				var/crippling_wound = WOUND_PIERCE
-				if(proj.damage_type == BURN)
-					crippling_wound = WOUND_BURN
-				crippled_limb.owner.cause_wound_of_type_and_severity(crippling_wound, crippled_limb, WOUND_SEVERITY_CRITICAL, wound_source = proj.name)
-				if(crippled_limb.body_zone == BODY_ZONE_HEAD)
-					visible_message(span_danger("[proj] tears through [src]'s throat!"), span_userdanger("[proj] tears through your throat!"))
-					crippled_limb.owner.cause_wound_of_type_and_severity(WOUND_SLASH, crippled_limb, WOUND_SEVERITY_CRITICAL, wound_source = proj.name)
-					apply_status_effect(/datum/status_effect/throat_shot)
-				else if(crippled_limb.body_zone in GLOB.limb_zones)
-					ADD_TRAIT(crippled_limb, TRAIT_PARALYSIS, GUNPOINT_TRAIT)
-					addtimer(TRAIT_CALLBACK_REMOVE(crippled_limb, TRAIT_PARALYSIS, GUNPOINT_TRAIT), GUNPOINT_CRIPPLE_DURATION)
-					if(crippled_limb.body_zone in GLOB.leg_zones)
-						Paralyze(2 SECONDS)
-		if(HAS_TRAIT(proj, TRAIT_CRIPPLING_BLAST) && !throwing)
-			throw_at(get_edge_target_turf(src, angle2dir(proj.angle)), GUNPOINT_BLAST_THROW_RANGE, 4, force = MOVE_FORCE_EXTREMELY_STRONG)
-
 	if(proj.dismemberment)
 		check_projectile_dismemberment(proj, def_zone)
 
