@@ -1310,9 +1310,6 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_ELEVATED_TURF "elevated_turf"
 /// Projectiles targeted at this object will hit it regardless of density or layer.
 #define TRAIT_PROJECTILE_SINK "projectile_sink"
-#define TRAIT_CRIPPLING_BLAST "crippling_blast"
-#define TRAIT_CRIPPLING_SHOT "crippling_shot"
-#define TRAIT_DISORIENTING_SHOT "disorienting_shot"
 #define TRAIT_EXECUTION_BLAST "execution_blast"
 #define TRAIT_EXECUTION_ROCKET "execution_rocket"
 #define TRAIT_EXECUTION_SHOT "execution_shot"

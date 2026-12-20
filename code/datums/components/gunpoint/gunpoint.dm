@@ -43,8 +43,6 @@
 
 	shooter.apply_status_effect(/datum/status_effect/holdup, shooter)
 	target.apply_status_effect(/datum/status_effect/grouped/heldup, REF(shooter))
-	var/atom/movable/screen/alert/holding_up_alert = shooter.has_status_effect(/datum/status_effect/holdup)?.linked_alert
-	var/atom/movable/screen/alert/held_up_alert = target.has_status_effect(/datum/status_effect/grouped/heldup)?.linked_alert
 
 	if(istype(weapon, /obj/item/gun/ballistic/rocketlauncher) && weapon.chambered)
 		if(target.stat == CONSCIOUS && IS_NUKE_OP(shooter) && !IS_NUKE_OP(target) && (locate(/obj/item/disk/nuclear) in target.get_contents()) && shooter.client)
@@ -56,14 +54,20 @@
 	START_PROCESSING(SSfastprocess, src)
 
 	if(istype(tier, /datum/gunpoint_tier/held_up))
-		var/held_up_warning = "You're too scared to call for help on the radio. [GUNPOINT_MOVE_WARNING]"
-		var/holding_up_warning = "[target] is too scared to call for help on the radio. If [target.p_they()] fight[target.p_s()] back or walk[target.p_s()] too far away, you'll shoot."
-		to_chat(target, "[span_userdanger("[shooter] is holding you up with [weapon]!")]\n[span_danger("[held_up_warning] You can *surrender.")]")
-		to_chat(shooter, span_notice(holding_up_warning))
-		held_up_alert?.desc = held_up_warning
-		holding_up_alert?.desc = holding_up_warning
+		hold_up(shooter)
 		return
+	freeze_target(shooter)
+	if(istype(tier, /datum/gunpoint_tier/dead_to_rights))
+		dead_to_rights(shooter)
+		return
+	execution_stance(shooter)
 
+/datum/component/gunpoint/proc/hold_up(mob/living/shooter)
+	target_warning = "You're too scared to call for help on the radio. [GUNPOINT_MOVE_WARNING]"
+	shooter_warning = "[target] is too scared to call for help on the radio. If [target.p_they()] fight[target.p_s()] back or walk[target.p_s()] too far away, you'll shoot."
+	to_chat(target, span_userdanger("[shooter] is holding you up with [weapon]!"))
+
+/datum/component/gunpoint/proc/freeze_target(mob/living/shooter)
 	target.apply_status_effect(/datum/status_effect/grouped/gunpoint_cowed, REF(src))
 	RegisterSignal(shooter, COMSIG_MOB_SWAP_HANDS, PROC_REF(cancel))
 	TIMER_COOLDOWN_START(shooter, COOLDOWN_HOLDUP_FREEZE, GUNPOINT_FREEZE_DURATION)
@@ -72,16 +76,16 @@
 		if(target.dropItemToGround(held_item))
 			held_item.throw_at(get_ranged_target_turf(target, pick(GLOB.alldirs - get_dir(target, shooter)), 5), 5, 2)
 
-	if(istype(tier, /datum/gunpoint_tier/dead_to_rights))
-		disabling_shot = TRUE
-		shooter.apply_status_effect(/datum/status_effect/gunpoint_nerve/frozen)
-		var/list/threat = weapon.chambered?.gunpoint_dead_to_rights_threat(weapon, target) || GUNPOINT_LIMB_THREAT(target)
-		target_warning = "[shooter] has the gun trained right on you. [GUNPOINT_MOVE_WARNING] [threat[1]]"
-		shooter_warning = "You have [target] in your sights. [threat[2]]"
-		to_chat(target, "[span_userdanger(span_big("[shooter] has you DEAD TO RIGHTS!"))]\n[span_danger("You freeze up and drop everything, too scared to call for help on the radio.")]")
-		to_chat(shooter, span_nicegreen("[target] freezes up and drops everything."))
-		return
+/datum/component/gunpoint/proc/dead_to_rights(mob/living/shooter)
+	disabling_shot = TRUE
+	shooter.apply_status_effect(/datum/status_effect/gunpoint_nerve/frozen)
+	var/list/threat = weapon.chambered?.gunpoint_dead_to_rights_threat(weapon, target) || GUNPOINT_LIMB_THREAT(target)
+	target_warning = "[shooter] has the gun trained right on you. [GUNPOINT_MOVE_WARNING] [threat[1]]"
+	shooter_warning = "You have [target] in your sights. [threat[2]]"
+	to_chat(target, "[span_userdanger(span_big("[shooter] has you DEAD TO RIGHTS!"))]\n[span_danger("You freeze up and drop everything, too scared to call for help on the radio.")]")
+	to_chat(shooter, span_nicegreen("[target] freezes up and drops everything."))
 
+/datum/component/gunpoint/proc/execution_stance(mob/living/shooter)
 	target.set_jitter_if_lower(20 SECONDS)
 	target.set_slurring_if_lower(20 SECONDS)
 	var/list/stance = weapon.chambered?.gunpoint_execution_threat(weapon, shooter) || GUNPOINT_EXECUTION_THREAT(shooter)
