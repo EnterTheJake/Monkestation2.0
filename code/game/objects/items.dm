@@ -603,6 +603,12 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", "Object")
 		return
 	return attempt_pickup(user)
 
+/obj/item/proc/slow_gear_pickup(mob/user)
+	if(!HAS_TRAIT(user, TRAIT_GUNPOINT_SLOW_GEAR))
+		return FALSE
+	INVOKE_ASYNC(src, PROC_REF(attempt_pickup), user)
+	return TRUE
+
 /// Tries to pick up the item, skip_grav skips the heavy gravity delay
 /obj/item/proc/attempt_pickup(mob/user, skip_grav = FALSE)
 	. = TRUE

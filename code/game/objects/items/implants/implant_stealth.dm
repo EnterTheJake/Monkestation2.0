@@ -57,7 +57,7 @@
 /obj/structure/closet/cardboard/agent/proc/ambush(mob/living/source, mob/living/clicked_on, list/modifiers)
 	SIGNAL_HANDLER
 
-	if(!(source.istate & ISTATE_SECONDARY) || !isliving(clicked_on) || clicked_on == source)
+	if(!(source.istate & ISTATE_SECONDARY) || !ishuman(clicked_on) || clicked_on == source)
 		return
 	if(source.GetComponent(/datum/component/gunpoint))
 		return

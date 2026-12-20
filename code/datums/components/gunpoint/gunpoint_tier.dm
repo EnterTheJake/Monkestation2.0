@@ -2,14 +2,24 @@ GLOBAL_LIST_INIT(gunpoint_tiers, init_subtypes_w_path_keys(/datum/gunpoint_tier,
 
 /datum/gunpoint_tier
 	var/name
+	var/freezes_target = TRUE
+	var/executes = FALSE
 	var/flinch_hit_chance
 	var/windup
 	var/mult_one_handed
 	var/mult_two_handed
 	var/mult_shotgun
 
+/datum/gunpoint_tier/proc/damage_multiplier(obj/item/gun/weapon)
+	if(weapon.gunpoint_blast || weapon.chambered?.pellets > 1)
+		return mult_shotgun
+	if(weapon.weapon_weight >= WEAPON_MEDIUM)
+		return mult_two_handed
+	return mult_one_handed
+
 /datum/gunpoint_tier/held_up
 	name = "held up"
+	freezes_target = FALSE
 	flinch_hit_chance = 25
 	windup = 2 SECONDS
 	mult_one_handed = 2
@@ -26,6 +36,7 @@ GLOBAL_LIST_INIT(gunpoint_tiers, init_subtypes_w_path_keys(/datum/gunpoint_tier,
 
 /datum/gunpoint_tier/execution
 	name = "execution stance"
+	executes = TRUE
 	flinch_hit_chance = 75
 	windup = 0.5 SECONDS
 	mult_one_handed = 5

@@ -27,6 +27,7 @@
 
 	pb_knockback = 2
 	gun_flags = GUN_SMOKE_PARTICLES
+	gunpoint_blast = TRUE
 
 /obj/item/gun/ballistic/shotgun/blow_up(mob/user)
 	. = 0

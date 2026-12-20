@@ -1,3 +1,16 @@
+GLOBAL_LIST_INIT(holster_holdables, list(
+	/obj/item/gun/ballistic/automatic/pistol,
+	/obj/item/gun/ballistic/revolver,
+	/obj/item/gun/energy/e_gun/mini,
+	/obj/item/gun/energy/disabler,
+	/obj/item/gun/energy/taser,
+	/obj/item/gun/energy/dueling,
+	/obj/item/food/grown/banana,
+	/obj/item/gun/energy/laser/thermal,
+	/obj/item/gun/ballistic/rifle/boltaction, //fits if you make it an obrez
+	/obj/item/gun/energy/laser/captain,
+	/obj/item/gun/energy/e_gun/hos,
+))
 
 /obj/item/storage/belt/holster
 	name = "shoulder holster"
@@ -21,19 +34,7 @@
 	. = ..()
 	atom_storage.max_slots = 1
 	atom_storage.max_total_storage = 16
-	atom_storage.set_holdable(list(
-		/obj/item/gun/ballistic/automatic/pistol,
-		/obj/item/gun/ballistic/revolver,
-		/obj/item/gun/energy/e_gun/mini,
-		/obj/item/gun/energy/disabler,
-		/obj/item/gun/energy/taser,
-		/obj/item/gun/energy/dueling,
-		/obj/item/food/grown/banana,
-		/obj/item/gun/energy/laser/thermal,
-		/obj/item/gun/ballistic/rifle/boltaction, //fits if you make it an obrez
-		/obj/item/gun/energy/laser/captain,
-		/obj/item/gun/energy/e_gun/hos,
-	))
+	atom_storage.set_holdable(GLOB.holster_holdables)
 
 /obj/item/storage/belt/holster/energy
 	name = "energy shoulder holsters"

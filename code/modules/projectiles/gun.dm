@@ -51,6 +51,7 @@
 	///Can we hold up our target with this? Default to yes
 	var/can_hold_up = TRUE
 	var/quick_holdup = FALSE
+	var/gunpoint_blast = FALSE
 
 	/// Just 'slightly' snowflakey way to modify projectile damage for projectiles fired from this gun.
 	var/projectile_damage_multiplier = 1
@@ -306,7 +307,7 @@
 	if(!can_hold_up)
 		return ..()
 
-	if(!isliving(interacting_with))
+	if(!ishuman(interacting_with))
 		return
 
 	var/datum/component/gunpoint/gunpoint_component = user.GetComponent(/datum/component/gunpoint)

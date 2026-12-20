@@ -25,10 +25,7 @@
 		return NONE
 	if(source.loc == user && isitem(source))
 		var/obj/item/item_source = source
-		if(!item_source.can_mob_unequip(user))
-			return COMPONENT_CANCEL_MOUSEDROP_ONTO
-		if(HAS_TRAIT(user, TRAIT_GUNPOINT_SLOW_GEAR))
-			INVOKE_ASYNC(item_source, TYPE_PROC_REF(/obj/item, attempt_pickup), user)
+		if(!item_source.can_mob_unequip(user) || item_source.slow_gear_pickup(user))
 			return COMPONENT_CANCEL_MOUSEDROP_ONTO
 
 	if(over == user)

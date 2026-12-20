@@ -29,7 +29,7 @@
 		log_combat(user, target, "aimed at", src, "(hold-up failed, bluff called, score [holdup_score])")
 		return
 
-	var/datum/gunpoint_tier/tier = get_holdup_tier(user, holdup_score)
+	var/datum/gunpoint_tier/tier = user.get_holdup_tier(holdup_score)
 
 	if(!ambush)
 		var/windup_time = tier.windup
@@ -54,20 +54,13 @@
 		from_behind = TRUE
 		facing = FALSE
 	. = get_holdup_attack(shooter, from_behind, facing, ambush) - target.get_holdup_defense(facing, visible_only, chambered?.loaded_projectile?.armor_flag || BULLET)
-	if(!from_behind || TIMER_COOLDOWN_RUNNING(shooter, COOLDOWN_HOLDUP_FREEZE) || TIMER_COOLDOWN_RUNNING(target, COOLDOWN_HELD_UP_GRACE) || target.has_status_effect(/datum/status_effect/grouped/heldup))
+	if(!from_behind || TIMER_COOLDOWN_RUNNING(shooter, COOLDOWN_HOLDUP_FREEZE) || target.has_status_effect(/datum/status_effect/gunpoint_grace) || target.has_status_effect(/datum/status_effect/grouped/heldup))
 		. = min(., GUNPOINT_SCORE_DEAD_TO_RIGHTS - 1)
-
-/obj/item/gun/proc/get_holdup_tier(mob/living/shooter, holdup_score)
-	if(holdup_score < GUNPOINT_SCORE_DEAD_TO_RIGHTS)
-		return GLOB.gunpoint_tiers[/datum/gunpoint_tier/held_up]
-	if(HAS_MIND_TRAIT(shooter, TRAIT_SYNDICATE_SPEC_OPS))
-		return GLOB.gunpoint_tiers[/datum/gunpoint_tier/execution]
-	return GLOB.gunpoint_tiers[/datum/gunpoint_tier/dead_to_rights]
 
 /obj/item/gun/proc/holdup_preview(mob/living/source, mob/living/target, list/examine_strings)
 	SIGNAL_HANDLER
 
-	if(!isliving(target) || target == source || target.stat == DEAD || source.get_active_held_item() != src)
+	if(!ishuman(target) || target == source || target.stat == DEAD || source.get_active_held_item() != src)
 		return
 	var/list/angles = list("From the front" = FALSE, "From behind" = TRUE)
 	if(target.body_position == LYING_DOWN)
@@ -75,17 +68,18 @@
 	for(var/angle in angles)
 		var/from_behind = angles[angle]
 		var/holdup_score = get_holdup_score(source, target, from_behind, !from_behind, visible_only = TRUE)
+		var/datum/gunpoint_tier/tier = source.get_holdup_tier(holdup_score)
 		if(holdup_score <= GUNPOINT_SCORE_LOST_NERVE)
 			examine_strings += span_bolddanger("[angle], pointing [src] at [target.p_them()] would be a terrible idea.")
 		else if(holdup_score <= GUNPOINT_SCORE_BLUFF_CALLED)
 			examine_strings += span_warning("[angle], [target.p_they()]'d see right through you.")
-		else if(holdup_score < GUNPOINT_SCORE_DEAD_TO_RIGHTS)
+		else if(!tier.freezes_target)
 			examine_strings += span_notice("[angle], you could probably keep [target.p_them()] in line.")
-		else if(istype(get_holdup_tier(source, holdup_score), /datum/gunpoint_tier/execution))
+		else if(tier.executes)
 			examine_strings += span_boldnicegreen("[angle], [target.p_they()]'d panic and drop everything.")
 		else
 			examine_strings += span_nicegreen("[angle], [target.p_they()]'d stop dead in [target.p_their()] tracks.")
-	if(TIMER_COOLDOWN_RUNNING(target, COOLDOWN_HELD_UP_GRACE))
+	if(target.has_status_effect(/datum/status_effect/gunpoint_grace))
 		examine_strings += span_warning("[target.p_Theyre()] on high alert after [target.p_their()] last hold-up.")
 	if(TIMER_COOLDOWN_RUNNING(source, COOLDOWN_HOLDUP_FREEZE))
 		examine_strings += span_warning("You need a moment before you can pull that off again.")
@@ -106,9 +100,11 @@
 			. += attack_traits[trait]
 	if(ambush)
 		. += 5
-	var/mob/living/carbon/carbon_shooter = shooter
-	if(iscarbon(shooter) && length(carbon_shooter.get_holding_bodypart_of_item(src)?.wounds))
-		. -= 1
+	if(iscarbon(shooter))
+		var/mob/living/carbon/carbon_shooter = shooter
+		var/obj/item/bodypart/gun_hand = carbon_shooter.get_holding_bodypart_of_item(src)
+		if(length(gun_hand?.wounds))
+			. -= 1
 
 	if(suppressed)
 		. += 2
@@ -131,6 +127,13 @@
 		. += 3
 	if(facing)
 		. -= 2
+
+/mob/living/proc/get_holdup_tier(holdup_score)
+	if(holdup_score < GUNPOINT_SCORE_DEAD_TO_RIGHTS)
+		return GLOB.gunpoint_tiers[/datum/gunpoint_tier/held_up]
+	if(HAS_MIND_TRAIT(src, TRAIT_SYNDICATE_SPEC_OPS))
+		return GLOB.gunpoint_tiers[/datum/gunpoint_tier/execution]
+	return GLOB.gunpoint_tiers[/datum/gunpoint_tier/dead_to_rights]
 
 /mob/living/proc/get_holdup_defense(facing, visible_only = FALSE, armor_flag = BULLET)
 	var/static/list/visible_traits = list(

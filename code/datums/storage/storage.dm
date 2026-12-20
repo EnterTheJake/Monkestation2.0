@@ -770,10 +770,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			return NONE
 		if(isitem(parent))
 			var/obj/item/item_parent = parent
-			if(!item_parent.can_mob_unequip(user))
-				return COMPONENT_CANCEL_MOUSEDROP_ONTO
-			if(HAS_TRAIT(user, TRAIT_GUNPOINT_SLOW_GEAR))
-				INVOKE_ASYNC(item_parent, TYPE_PROC_REF(/obj/item, attempt_pickup), user)
+			if(!item_parent.can_mob_unequip(user) || item_parent.slow_gear_pickup(user))
 				return COMPONENT_CANCEL_MOUSEDROP_ONTO
 
 		var/atom/movable/screen/inventory/hand/hand = over_object

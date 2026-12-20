@@ -59,7 +59,6 @@
 // mob cooldowns
 #define COOLDOWN_YAWN_PROPAGATION "yawn_propagation_cooldown"
 #define COOLDOWN_HOLDUP_FREEZE "holdup_freeze_cooldown"
-#define COOLDOWN_HELD_UP_GRACE "held_up_grace_cooldown"
 
 //Shared cooldowns for actions
 #define MOB_SHARED_COOLDOWN_1 (1<<0)

@@ -1310,9 +1310,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_ELEVATED_TURF "elevated_turf"
 /// Projectiles targeted at this object will hit it regardless of density or layer.
 #define TRAIT_PROJECTILE_SINK "projectile_sink"
-#define TRAIT_EXECUTION_BLAST "execution_blast"
 #define TRAIT_EXECUTION_ROCKET "execution_rocket"
-#define TRAIT_EXECUTION_SHOT "execution_shot"
 /// changelings with this trait can no longer talk over the hivemind
 #define TRAIT_CHANGELING_HIVEMIND_MUTE "ling_mute"
 /// This guy is a hulk! (Bulky and green, lacks tact)

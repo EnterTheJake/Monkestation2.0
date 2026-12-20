@@ -293,6 +293,20 @@
 		forced_walk = TRUE
 		owner.set_move_intent(MOVE_INTENT_WALK)
 
+/datum/status_effect/gunpoint_grace
+	id = "gunpoint_grace"
+	duration = 60 SECONDS
+	tick_interval = STATUS_EFFECT_NO_TICK
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = null
+
+/datum/status_effect/gunpoint_grace/on_apply()
+	to_chat(owner, span_notice("Your nerves are on high alert. You won't freeze up at gunpoint again for a while."))
+	return TRUE
+
+/datum/status_effect/gunpoint_grace/on_remove()
+	to_chat(owner, span_notice("Your nerves have settled."))
+
 // holdup is for the person aiming
 /datum/status_effect/holdup
 	id = "holdup"

@@ -1,6 +1,5 @@
 /// If the projectile doesn't have a wound_bonus of CANT_WOUND, we add (this * the stage mult) to their wound_bonus and bare_wound_bonus upon triggering
 #define GUNPOINT_BASE_WOUND_BONUS 5
-#define GUNPOINT_HELD_UP_GRACE (60 SECONDS)
 #define GUNPOINT_HARMLESS_SHOT(shot) (!shot.damage && !shot.stamina)
 #define GUNPOINT_MOVE_WARNING "Fight back or walk too far away and you get shot."
 
@@ -31,7 +30,8 @@
 	weapon = wep
 	tier = holdup_tier
 	empowered_at = world.time + GUNPOINT_FREEZE_DURATION
-	RegisterSignals(targ, list(COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_FIRED_GUN, COMSIG_MOB_THROW), PROC_REF(trigger_reaction))
+	RegisterSignals(targ, list(COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_FIRED_GUN), PROC_REF(trigger_reaction))
+	RegisterSignal(targ, COMSIG_MOB_ATTACK_HAND, PROC_REF(check_unarmed_attack))
 	RegisterSignal(targ, COMSIG_MOVABLE_MOVED, PROC_REF(check_flee))
 	RegisterSignal(targ, COMSIG_MOB_EMOTED("surrender"), PROC_REF(on_surrender))
 
@@ -53,14 +53,14 @@
 	target.add_mood_event("gunpoint", /datum/mood_event/gunpoint)
 	START_PROCESSING(SSfastprocess, src)
 
-	if(istype(tier, /datum/gunpoint_tier/held_up))
+	if(!tier.freezes_target)
 		hold_up(shooter)
 		return
 	freeze_target(shooter)
-	if(istype(tier, /datum/gunpoint_tier/dead_to_rights))
-		dead_to_rights(shooter)
+	if(tier.executes)
+		execution_stance(shooter)
 		return
-	execution_stance(shooter)
+	dead_to_rights(shooter)
 
 /datum/component/gunpoint/proc/hold_up(mob/living/shooter)
 	target_warning = "You're too scared to call for help on the radio. [GUNPOINT_MOVE_WARNING]"
@@ -79,20 +79,20 @@
 /datum/component/gunpoint/proc/dead_to_rights(mob/living/shooter)
 	disabling_shot = TRUE
 	shooter.apply_status_effect(/datum/status_effect/gunpoint_nerve/frozen)
-	var/list/threat = weapon.chambered?.gunpoint_dead_to_rights_threat(weapon, target) || GUNPOINT_LIMB_THREAT(target)
-	target_warning = "[shooter] has the gun trained right on you. [GUNPOINT_MOVE_WARNING] [threat[1]]"
-	shooter_warning = "You have [target] in your sights. [threat[2]]"
+	var/list/threat = weapon.chambered?.loaded_projectile?.gunpoint_dead_to_rights_threat(weapon, target) || GUNPOINT_LIMB_THREAT(target)
+	target_warning = "[shooter] has the gun trained right on you. [GUNPOINT_MOVE_WARNING] [threat["target"]]"
+	shooter_warning = "You have [target] in your sights. [threat["shooter"]]"
 	to_chat(target, "[span_userdanger(span_big("[shooter] has you DEAD TO RIGHTS!"))]\n[span_danger("You freeze up and drop everything, too scared to call for help on the radio.")]")
 	to_chat(shooter, span_nicegreen("[target] freezes up and drops everything."))
 
 /datum/component/gunpoint/proc/execution_stance(mob/living/shooter)
 	target.set_jitter_if_lower(20 SECONDS)
 	target.set_slurring_if_lower(20 SECONDS)
-	var/list/stance = weapon.chambered?.gunpoint_execution_threat(weapon, shooter) || GUNPOINT_EXECUTION_THREAT(shooter)
-	target_warning = "[stance[1]]! [GUNPOINT_MOVE_WARNING] [stance[3]]"
-	shooter_warning = "[stance[1]]! [target] is at your mercy."
-	to_chat(target, "[span_reallybig(span_stargazer_big(stance[2]))]\n[span_userdanger("You panic and drop everything!")]")
-	to_chat(shooter, span_boldnicegreen("[stance[1]]! [target] panics and drops everything."))
+	var/list/stance = weapon.chambered?.loaded_projectile?.gunpoint_execution_threat(weapon, shooter) || GUNPOINT_EXECUTION_THREAT(shooter)
+	target_warning = "[stance["stance"]]! [GUNPOINT_MOVE_WARNING] [stance["threat"]]"
+	shooter_warning = "[stance["stance"]]! [target] is at your mercy."
+	to_chat(target, "[span_reallybig(span_stargazer_big(stance["alert"]))]\n[span_userdanger("You panic and drop everything!")]")
+	to_chat(shooter, span_boldnicegreen("[stance["stance"]]! [target] panics and drops everything."))
 
 /datum/component/gunpoint/Destroy(force)
 	var/mob/living/shooter = parent
@@ -103,10 +103,8 @@
 	shooter.remove_status_effect(/datum/status_effect/holdup)
 	target.remove_status_effect(/datum/status_effect/grouped/heldup, REF(shooter))
 	target.clear_mood_event("gunpoint")
-	if(!istype(tier, /datum/gunpoint_tier/held_up) && target.stat != DEAD)
-		TIMER_COOLDOWN_START(target, COOLDOWN_HELD_UP_GRACE, GUNPOINT_HELD_UP_GRACE)
-		to_chat(target, span_notice("Your nerves are on high alert. You won't freeze up at gunpoint again for a while."))
-		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(to_chat), target, span_notice("Your nerves have settled. You could freeze up at gunpoint again.")), GUNPOINT_HELD_UP_GRACE)
+	if(tier.freezes_target && target.stat != DEAD)
+		target.apply_status_effect(/datum/status_effect/gunpoint_grace)
 	return ..()
 
 /datum/component/gunpoint/RegisterWithParent()
@@ -187,6 +185,12 @@
 	SIGNAL_HANDLER
 	INVOKE_ASYNC(src, PROC_REF(async_trigger_reaction), GUNPOINT_REASON_FOUGHT)
 
+/datum/component/gunpoint/proc/check_unarmed_attack(mob/living/source)
+	SIGNAL_HANDLER
+
+	if(source.istate & (ISTATE_HARM | ISTATE_SECONDARY))
+		trigger_reaction()
+
 /datum/component/gunpoint/proc/async_trigger_reaction(reason)
 	var/mob/living/shooter = parent
 	shooter.remove_status_effect(/datum/status_effect/holdup) // try doing these before the trigger gets pulled since the target (or shooter even) may not exist after pulling the trigger, dig?
@@ -197,7 +201,7 @@
 		return
 	shot_reason = reason
 	weapon.fire_gun(target, shooter)
-	if(!point_of_no_return)
+	if(!point_of_no_return && !weapon.firing_burst)
 		qdel(src)
 
 ///Shooter canceled their shot, either by dropping/equipping their weapon, leaving sight/range, or clicking on the alert
@@ -244,21 +248,21 @@
 	shot.original = target
 	shot.homing_turn_speed = 360
 	shot.set_homing_target(target)
-	if(istype(shot, /obj/projectile/bullet/dart) || GUNPOINT_HARMLESS_SHOT(shot))
+	if(istype(shot, /obj/projectile/bullet/dart) || GUNPOINT_HARMLESS_SHOT(shot) || target.has_status_effect(/datum/status_effect/gunpoint_nerve/surrendered))
 		return
 	if(isnull(empowered_shot_time))
 		empowered_shot_time = world.time
 	else if(empowered_shot_time != world.time)
 		return
-	if(world.time < empowered_at && (istype(tier, /datum/gunpoint_tier/held_up) || target.has_status_effect(/datum/status_effect/gunpoint_nerve/frozen)))
+	if(world.time < empowered_at && (!tier.freezes_target || target.has_status_effect(/datum/status_effect/gunpoint_nerve/frozen)))
 		return
-	var/damage_mult = weapon.gunpoint_multiplier(tier)
+	var/damage_mult = tier.damage_multiplier(weapon)
 	shot.damage *= damage_mult
 	shot.stamina *= damage_mult
 	if(shot.wound_bonus != CANT_WOUND)
 		shot.wound_bonus += damage_mult * GUNPOINT_BASE_WOUND_BONUS
 		shot.bare_wound_bonus += damage_mult * GUNPOINT_BASE_WOUND_BONUS
-	if(istype(tier, /datum/gunpoint_tier/execution))
+	if(tier.executes)
 		shot.def_zone = BODY_ZONE_HEAD
 		shot.accuracy_falloff = 0
 		shot.armour_penetration = 100
@@ -268,9 +272,8 @@
 		return
 	disabling_shot = FALSE
 	shot.accuracy_falloff = 0
-	weapon.gunpoint_disable(shot, target, shot_reason)
+	disable_shot(shot)
 
 #undef GUNPOINT_BASE_WOUND_BONUS
-#undef GUNPOINT_HELD_UP_GRACE
 #undef GUNPOINT_HARMLESS_SHOT
 #undef GUNPOINT_MOVE_WARNING
