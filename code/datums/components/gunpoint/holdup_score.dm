@@ -3,14 +3,13 @@
 #define GUNPOINT_SCORE_DEAD_TO_RIGHTS 5
 
 /obj/item/gun/proc/start_holdup(mob/living/user, mob/living/target, ambush = FALSE)
-	if(HAS_MIND_TRAIT(target, TRAIT_NOFEAR_HOLDUPS))
-		balloon_alert(user, "not intimidated!")
-		return
 	if(!can_see(user, target, GUNPOINT_SHOOTER_STRAY_RANGE))
 		balloon_alert(user, "no line of sight!")
 		return
 
 	var/holdup_score = get_holdup_score(user, target, check_behind(user, target), is_source_facing_target(target, user), ambush)
+	if(HAS_MIND_TRAIT(target, TRAIT_NOFEAR_HOLDUPS))
+		holdup_score = min(holdup_score, GUNPOINT_SCORE_BLUFF_CALLED)
 
 	if(holdup_score <= GUNPOINT_SCORE_LOST_NERVE)
 		user.visible_message(span_danger("[user] points [src] at [target], takes one look at [target.p_them()] and completely loses [user.p_their()] nerve!"), \

@@ -59,7 +59,7 @@
 
 	if(!(source.istate & ISTATE_SECONDARY) || !isliving(clicked_on) || clicked_on == source)
 		return
-	if(HAS_MIND_TRAIT(clicked_on, TRAIT_NOFEAR_HOLDUPS) || source.GetComponent(/datum/component/gunpoint))
+	if(source.GetComponent(/datum/component/gunpoint))
 		return
 	var/obj/item/gun/held_gun = source.get_active_held_item()
 	if(!isgun(held_gun) || !held_gun.can_hold_up || !IN_GIVEN_RANGE(source, clicked_on, GUNPOINT_SHOOTER_STRAY_RANGE))
