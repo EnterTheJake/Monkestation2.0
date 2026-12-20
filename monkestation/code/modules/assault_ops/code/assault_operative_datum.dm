@@ -12,6 +12,7 @@
 	show_to_ghosts = TRUE
 	hijack_speed = 2
 	remove_from_manifest = TRUE
+	antag_traits = list(TRAIT_SYNDICATE_SPEC_OPS)
 
 	preview_outfit = /datum/outfit/assaultops_preview
 	/// In the preview icon, the operatives who are behind the leader
@@ -46,11 +47,9 @@
 		monitor.add_to_tracking_network(keycard.beacon)
 	monitor.show_hud(target)
 	add_team_hud(target, /datum/antagonist/assault_operative)
-	ADD_TRAIT(target, TRAIT_SYNDICATE_SPEC_OPS, REF(src))
 
 /datum/antagonist/assault_operative/remove_innate_effects(mob/living/mob_override)
 	var/mob/living/target = mob_override || owner.current
-	REMOVE_TRAIT(target, TRAIT_SYNDICATE_SPEC_OPS, REF(src))
 	monitor?.hide_hud(target)
 	QDEL_NULL(monitor)
 

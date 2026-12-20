@@ -9,6 +9,7 @@
 	suicide_cry = "FOR THE DARKNESS!!"
 	preview_outfit = /datum/outfit/nightmare
 	antag_count_points = 8
+	antag_traits = list(TRAIT_NOFEAR_HOLDUPS)
 
 /datum/antagonist/nightmare/greet()
 	. = ..()
@@ -20,12 +21,7 @@
 	var/mob/living/carbon/human/H = owner.current
 	H.set_species(/datum/species/shadow/nightmare)
 	forge_objectives()
-	ADD_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	. = ..()
-
-/datum/antagonist/nightmare/on_removal()
-	REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
-	return ..()
 
 /datum/antagonist/nightmare/apply_innate_effects(mob/living/mob_override)
 	var/mob/living/nightmare = mob_override || owner.current

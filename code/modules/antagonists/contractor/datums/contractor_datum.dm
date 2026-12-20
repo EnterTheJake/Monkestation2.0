@@ -37,6 +37,7 @@
 	give_uplink = FALSE
 	suicide_cry = "FOR THE CONTRACTS!!"
 	give_secondary_objectives = TRUE
+	antag_traits = list(TRAIT_SYNDICATE_SPEC_OPS)
 	/// The outfit the contractor is equipped with
 	var/contractor_outfit = /datum/outfit/contractor
 
@@ -57,16 +58,6 @@
 		CRASH("Unable to find uplink for contractor [owner].")
 
 	found_uplink.become_contractor()
-
-/datum/antagonist/traitor/contractor/apply_innate_effects(mob/living/mob_override)
-	. = ..()
-	var/mob/living/target = mob_override || owner.current
-	ADD_TRAIT(target, TRAIT_SYNDICATE_SPEC_OPS, REF(src))
-
-/datum/antagonist/traitor/contractor/remove_innate_effects(mob/living/mob_override)
-	. = ..()
-	var/mob/living/target = mob_override || owner.current
-	REMOVE_TRAIT(target, TRAIT_SYNDICATE_SPEC_OPS, REF(src))
 
 /datum/antagonist/traitor/contractor/forge_traitor_objectives()
 	var/datum/objective/contractor_total/contract_objective = new

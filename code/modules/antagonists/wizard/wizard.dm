@@ -17,6 +17,7 @@ GLOBAL_LIST_EMPTY(wizard_spellbook_purchases_by_key)
 	hardcore_random_bonus = TRUE
 	antag_count_points = 25 //might bump this up to 30
 	remove_from_manifest = TRUE
+	antag_traits = list(TRAIT_NOFEAR_HOLDUPS)
 	var/give_objectives = TRUE
 	var/strip = TRUE //strip before equipping
 	var/allow_rename = TRUE
@@ -30,7 +31,7 @@ GLOBAL_LIST_EMPTY(wizard_spellbook_purchases_by_key)
 
 /datum/antagonist/wizard/on_gain()
 	. = ..()
-	owner.add_traits(list(TRAIT_CANT_SIGN_SPELLS, TRAIT_NOFEAR_HOLDUPS), REF(src))
+	ADD_TRAIT(owner, TRAIT_CANT_SIGN_SPELLS, REF(src))
 
 /datum/antagonist/wizard/on_removal()
 	REMOVE_TRAITS_IN(owner, REF(src))

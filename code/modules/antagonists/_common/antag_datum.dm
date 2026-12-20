@@ -88,6 +88,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 	var/list/hud_keys
 	/// If this antagonist should be removed from the crew manifest upon gain.
 	var/remove_from_manifest = FALSE
+	/// Traits added to the owner's mind on gain and removed on removal.
+	var/list/antag_traits
 
 /datum/antagonist/New()
 	GLOB.antagonists += src
@@ -296,6 +298,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 			to_chat(owner.current, type_policy)
 
 	owner.desensitized_level *= max(DESENSITIZED_MINIMUM, desensitized_modifier)
+	if(length(antag_traits))
+		owner.add_traits(antag_traits, REF(src))
 	apply_innate_effects()
 	give_antag_moodies()
 	RegisterSignal(owner, COMSIG_PRE_MINDSHIELD_IMPLANT, PROC_REF(pre_mindshield))
@@ -352,6 +356,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 		CRASH("Antag datum with no owner.")
 
 	owner.desensitized_level /= max(DESENSITIZED_MINIMUM, desensitized_modifier)
+	if(length(antag_traits))
+		owner.remove_traits(antag_traits, REF(src))
 	remove_innate_effects()
 	clear_antag_moodies()
 	LAZYREMOVE(owner.antag_datums, src)

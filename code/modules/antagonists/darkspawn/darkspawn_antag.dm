@@ -13,6 +13,7 @@ GLOBAL_VAR_INIT(sacrament_done, FALSE)
 	stinger_sound = 'sound/music/antag/darkspawn/darkspawn.ogg'
 	antag_flags = parent_type::antag_flags | FLAG_ANTAG_CAP_TEAM
 	antag_count_points = 20
+	antag_traits = list(TRAIT_NOFEAR_HOLDUPS)
 
 	//team used for all the darkspawns, thralls, and the objective
 	var/datum/team/darkspawn/team
@@ -71,12 +72,10 @@ GLOBAL_VAR_INIT(sacrament_done, FALSE)
 	if(!team)
 		team = new
 	team.add_member(owner)
-	ADD_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	return ..()
 
 /datum/antagonist/darkspawn/on_removal()
 	STOP_PROCESSING(SSprocessing, src)
-	REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	owner.special_role = null
 	team?.remove_member(owner)
 	if(owner.current?.hud_used?.psi_counter)

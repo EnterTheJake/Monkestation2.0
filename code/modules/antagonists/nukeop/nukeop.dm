@@ -12,6 +12,7 @@
 	stinger_sound = 'sound/music/antag/ops.ogg'
 	desensitized_modifier = DESENSITIZED_THRESHOLD * 0.5
 	antag_count_points = 12
+	antag_traits = list(TRAIT_NOFEAR_HOLDUPS, TRAIT_SYNDICATE_SPEC_OPS)
 	/// Which nukie team are we on?
 	var/datum/team/nuclear/nuke_team
 	/// If not assigned a team by default ops will try to join existing ones, set this to TRUE to always create new team.
@@ -59,7 +60,6 @@
 	give_alias()
 	forge_objectives()
 	owner.current.add_personality(/datum/personality/callous)
-	owner.add_traits(list(TRAIT_NOFEAR_HOLDUPS, TRAIT_SYNDICATE_SPEC_OPS), REF(src))
 	. = ..()
 	equip_op()
 	if(send_to_spawnpoint)
@@ -100,10 +100,6 @@
 
 /datum/antagonist/nukeop/get_team()
 	return nuke_team
-
-/datum/antagonist/nukeop/on_removal()
-	owner.remove_traits(list(TRAIT_NOFEAR_HOLDUPS, TRAIT_SYNDICATE_SPEC_OPS), REF(src))
-	return ..()
 
 /datum/antagonist/nukeop/apply_innate_effects(mob/living/mob_override)
 	add_team_hud(mob_override || owner.current, /datum/antagonist/nukeop)

@@ -1,6 +1,7 @@
 #define GUNPOINT_EXECUTION_DISMEMBERMENT 1000
 #define GUNPOINT_EXECUTION_SLEEP (5 MINUTES)
 #define GUNPOINT_NONLETHAL_SHOT(shot) (shot.damage_type == STAMINA || initial(shot.stamina) >= initial(shot.damage))
+#define GUNPOINT_DART_THREAT "That dart WILL home in on you."
 
 /obj/item/gun/proc/gunpoint_multiplier(datum/gunpoint_tier/tier)
 	if(chambered?.pellets > 1)
@@ -111,7 +112,7 @@
 	return list("That shot WILL ventilate your chest.", "If [target.p_they()] make[target.p_s()] a move, your shot will ventilate [target.p_their()] chest.")
 
 /obj/projectile/bullet/dart/gunpoint_dead_to_rights_threat(obj/item/gun/weapon, mob/living/target)
-	return list("That dart WILL home in on you.", "If [target.p_they()] make[target.p_s()] a move, your dart will home in on [target.p_them()].")
+	return list(GUNPOINT_DART_THREAT, "If [target.p_they()] make[target.p_s()] a move, your dart will home in on [target.p_them()].")
 
 /obj/projectile/proc/gunpoint_execution_threat(obj/item/gun/weapon, mob/living/shooter)
 	if(GUNPOINT_NONLETHAL_SHOT(src))
@@ -119,7 +120,7 @@
 	return GUNPOINT_EXECUTION_THREAT(shooter)
 
 /obj/projectile/bullet/dart/gunpoint_execution_threat(obj/item/gun/weapon, mob/living/shooter)
-	return list("Bullseye", "[shooter] has a dart with your name on it!", "That dart WILL home in on you.")
+	return list("Bullseye", "[shooter] has a dart with your name on it!", GUNPOINT_DART_THREAT)
 
 /obj/projectile/bullet/rocket/gunpoint_execution_threat(obj/item/gun/weapon, mob/living/shooter)
 	return list("Shooting star", "[shooter] is about to SEND YOU FLYING!", "That rocket WILL carry you off and blow you sky-high.")
@@ -149,3 +150,4 @@
 #undef GUNPOINT_EXECUTION_DISMEMBERMENT
 #undef GUNPOINT_EXECUTION_SLEEP
 #undef GUNPOINT_NONLETHAL_SHOT
+#undef GUNPOINT_DART_THREAT

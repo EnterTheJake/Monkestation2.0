@@ -14,6 +14,7 @@
 	default_custom_objective = "Destroy vital station infrastructure, without being seen."
 	antag_count_points = 18
 	desensitized_modifier = DESENSITIZED_THRESHOLD * 0.2
+	antag_traits = list(TRAIT_NOFEAR_HOLDUPS)
 	///Whether or not this ninja will obtain objectives
 	var/give_objectives = TRUE
 	///Whether or not this ninja receives the standard equipment
@@ -124,11 +125,6 @@
 
 	owner.current.mind.set_assigned_role(SSjob.GetJobType(/datum/job/space_ninja))
 	owner.current.mind.special_role = ROLE_NINJA
-	ADD_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
-	return ..()
-
-/datum/antagonist/ninja/on_removal()
-	REMOVE_TRAIT(owner, TRAIT_NOFEAR_HOLDUPS, REF(src))
 	return ..()
 
 /datum/antagonist/ninja/admin_add(datum/mind/new_owner,mob/admin)
