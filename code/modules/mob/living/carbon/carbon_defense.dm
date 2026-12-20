@@ -60,27 +60,11 @@
 	return check_equipment_cover_flags(PEPPERPROOF)
 
 /mob/living/carbon/check_projectile_dismemberment(obj/projectile/proj, def_zone)
-	if(HAS_TRAIT(proj, TRAIT_EXECUTION_BLAST) && !HAS_TRAIT(src, TRAIT_NODISMEMBER))
-		spill_organs(no_bodyparts = TRUE)
-		spread_bodyparts(violent = TRUE)
-		return
 	var/obj/item/bodypart/affecting = get_bodypart(def_zone)
-	if(isnull(affecting) || (affecting.bodypart_flags & BODYPART_UNREMOVABLE) || affecting.get_damage() < (affecting.max_damage - proj.dismemberment))
-		return
-	var/execution_shot = HAS_TRAIT(proj, TRAIT_EXECUTION_SHOT)
-	if(!affecting.can_dismember() && (!execution_shot || HAS_TRAIT(src, TRAIT_NODISMEMBER)))
-		return
-	if(!affecting.dismember(proj.damtype))
-		return
-	if(execution_shot && proj.damage_type == BURN)
-		visible_message(span_danger("[src]'s [affecting.plaintext_zone] is vaporized!"))
-		new /obj/effect/decal/cleanable/ash(get_turf(src))
-		affecting.drop_organs()
-		qdel(affecting)
-		return
-	if(!proj.catastropic_dismemberment)
-		return
-	apply_damage(proj.damage, proj.damtype, BODY_ZONE_CHEST, wound_bonus = proj.wound_bonus) //stops a projectile blowing off a limb effectively doing no damage. Mostly relevant for sniper rifles.
+	if(affecting && affecting.can_dismember() && !(affecting.bodypart_flags & BODYPART_UNREMOVABLE) && affecting.get_damage() >= (affecting.max_damage - proj.dismemberment))
+		if(!affecting.dismember(proj.damtype) || !proj.catastropic_dismemberment)
+			return
+		apply_damage(proj.damage, proj.damtype, BODY_ZONE_CHEST, wound_bonus = proj.wound_bonus) //stops a projectile blowing off a limb effectively doing no damage. Mostly relevant for sniper rifles.
 
 /mob/living/carbon/try_catch_item(obj/item/item, skip_throw_mode_check = FALSE, try_offhand = FALSE)
 	. = ..()
