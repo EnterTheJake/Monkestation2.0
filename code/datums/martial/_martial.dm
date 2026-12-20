@@ -387,6 +387,7 @@
 	RegisterSignal(new_holder, COMSIG_LIVING_GRAB, PROC_REF(attempt_grab))
 	RegisterSignals(new_holder, list(COMSIG_LIVING_TABLE_SLAMMING, COMSIG_LIVING_TABLE_LIMB_SLAMMING), PROC_REF(smash_table))
 	RegisterSignal(new_holder, COMSIG_LIVING_CHECK_BLOCK, PROC_REF(check_block))
+	RegisterSignal(new_holder, COMSIG_LIVING_GET_HOLDUP_DEFENSE, PROC_REF(add_holdup_defense))
 	if(display_combos)
 		if(new_holder.hud_used)
 			on_hud_created(new_holder)
@@ -401,12 +402,17 @@
 	active = FALSE
 	if(help_verb)
 		remove_verb(remove_from, help_verb)
-	UnregisterSignal(remove_from, list(COMSIG_LIVING_UNARMED_ATTACK, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, COMSIG_LIVING_GRAB, COMSIG_LIVING_TABLE_SLAMMING, COMSIG_LIVING_TABLE_LIMB_SLAMMING, COMSIG_LIVING_CHECK_BLOCK, COMSIG_MOB_HUD_CREATED))
+	UnregisterSignal(remove_from, list(COMSIG_LIVING_UNARMED_ATTACK, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, COMSIG_LIVING_GRAB, COMSIG_LIVING_TABLE_SLAMMING, COMSIG_LIVING_TABLE_LIMB_SLAMMING, COMSIG_LIVING_CHECK_BLOCK, COMSIG_LIVING_GET_HOLDUP_DEFENSE, COMSIG_MOB_HUD_CREATED))
 	if(!isnull(combo_display))
 		var/datum/hud/hud_used = remove_from.hud_used
 		hud_used.infodisplay -= combo_display
 		hud_used.show_hud(hud_used.hud_version)
 		QDEL_NULL(combo_display)
+
+/datum/martial_art/proc/add_holdup_defense(mob/living/source, list/defense_modifiers, facing, visible_only)
+	SIGNAL_HANDLER
+	if(!visible_only)
+		defense_modifiers[src] = 2
 
 ///Gives the owner of the martial art the combo HUD.
 /datum/martial_art/proc/on_hud_created(mob/source)

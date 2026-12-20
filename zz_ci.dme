@@ -1,0 +1,3 @@
+#define CIBUILDING
+#include "tgstation.dme"
+#include "zz_sig.dm"

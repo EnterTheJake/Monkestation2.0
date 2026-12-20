@@ -46,6 +46,22 @@
 	if(.)
 		on_shield_block(owner, hitby, attack_text, damage, attack_type)
 
+/obj/item/shield/equipped(mob/user, slot, initial)
+	. = ..()
+	if(slot & ITEM_SLOT_HANDS)
+		RegisterSignal(user, COMSIG_LIVING_GET_HOLDUP_DEFENSE, PROC_REF(add_holdup_defense), override = TRUE)
+	else
+		UnregisterSignal(user, COMSIG_LIVING_GET_HOLDUP_DEFENSE)
+
+/obj/item/shield/dropped(mob/user, silent)
+	. = ..()
+	UnregisterSignal(user, COMSIG_LIVING_GET_HOLDUP_DEFENSE)
+
+/obj/item/shield/proc/add_holdup_defense(mob/living/source, list/defense_modifiers, facing, visible_only)
+	SIGNAL_HANDLER
+	if(facing)
+		defense_modifiers[src] = 2
+
 /obj/item/shield/examine(mob/user)
 	. = ..()
 	var/healthpercent = round((atom_integrity/max_integrity) * 100, 1)

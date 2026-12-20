@@ -230,6 +230,9 @@
 	#define FAILED_BLOCK NONE
 	#define SUCCESSFUL_BLOCK (1<<0)
 
+///from /mob/living/proc/get_holdup_defense(): (list/defense_modifiers, facing, visible_only)
+#define COMSIG_LIVING_GET_HOLDUP_DEFENSE "living_get_holdup_defense"
+
 /// Sent to a mob grabbing another mob: (mob/living/grabbing)
 #define COMSIG_LIVING_GRAB "living_grab"
 	// Return COMPONENT_CANCEL_ATTACK_CHAIN / COMPONENT_SKIP_ATTACK_CHAIN to stop the grab

@@ -151,5 +151,22 @@
 	if(!(type in visual_indicators))
 		visual_indicators[type] = list(mutable_appearance('icons/mob/effects/genetics.dmi', "antenna", -FRONT_MUTATIONS_LAYER+1))
 
+/datum/mutation/mindreader/on_acquiring(mob/living/carbon/human/owner)
+	. = ..()
+	if(!.)
+		return
+	RegisterSignal(owner, COMSIG_LIVING_GET_HOLDUP_DEFENSE, PROC_REF(add_holdup_defense))
+
+/datum/mutation/mindreader/on_losing(mob/living/carbon/human/owner)
+	. = ..()
+	if(.)
+		return
+	UnregisterSignal(owner, COMSIG_LIVING_GET_HOLDUP_DEFENSE)
+
+/datum/mutation/mindreader/proc/add_holdup_defense(mob/living/source, list/defense_modifiers, facing, visible_only)
+	SIGNAL_HANDLER
+	if(!visible_only)
+		defense_modifiers[src] = 2
+
 /datum/mutation/mindreader/get_visual_indicator()
 	return visual_indicators[type][1]

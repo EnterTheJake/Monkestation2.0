@@ -1,0 +1,26 @@
+/datum/unit_test/zz_sig
+	test_flags = UNIT_TEST_FOCUS
+
+/datum/unit_test/zz_sig/Run()
+	var/mob/living/carbon/human/consistent/dude = allocate(/mob/living/carbon/human/consistent)
+	log_test("ROW base front=[dude.get_holdup_defense(TRUE)] back=[dude.get_holdup_defense(FALSE)]")
+	var/obj/item/shield/riot/shield = allocate(/obj/item/shield/riot)
+	dude.put_in_hands(shield)
+	log_test("ROW shield front=[dude.get_holdup_defense(TRUE)] back=[dude.get_holdup_defense(FALSE)] visible_front=[dude.get_holdup_defense(TRUE, TRUE)]")
+	var/obj/item/shield/riot/shield2 = allocate(/obj/item/shield/riot)
+	dude.put_in_hands(shield2)
+	log_test("ROW two_shields front=[dude.get_holdup_defense(TRUE)]")
+	dude.equip_to_slot_if_possible(shield2, ITEM_SLOT_BACK)
+	log_test("ROW one_on_back front=[dude.get_holdup_defense(TRUE)]")
+	dude.dropItemToGround(shield)
+	dude.dropItemToGround(shield2)
+	log_test("ROW dropped front=[dude.get_holdup_defense(TRUE)]")
+	dude.dna.add_mutation(/datum/mutation/mindreader, MUTATION_SOURCE_ACTIVATED)
+	log_test("ROW mindreader hidden=[dude.get_holdup_defense(FALSE)] visible=[dude.get_holdup_defense(FALSE, TRUE)]")
+	dude.dna.remove_mutation(/datum/mutation/mindreader, MUTATION_SOURCE_ACTIVATED)
+	log_test("ROW mindreader_removed hidden=[dude.get_holdup_defense(FALSE)]")
+	var/datum/martial_art/cqc/style = new
+	style.teach(dude)
+	log_test("ROW cqc hidden=[dude.get_holdup_defense(FALSE)] visible=[dude.get_holdup_defense(FALSE, TRUE)]")
+	style.unlearn(dude)
+	log_test("ROW cqc_removed hidden=[dude.get_holdup_defense(FALSE)]")

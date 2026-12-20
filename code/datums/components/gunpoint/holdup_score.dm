@@ -158,12 +158,12 @@
 	if(body_position == LYING_DOWN || HAS_TRAIT(src, TRAIT_RESTRAINED) || HAS_TRAIT_FROM(src, TRAIT_INCAPACITATED, STAMINA))
 		. -= 3
 
-	if(facing)
-		for(var/obj/item/shield/held_shield in held_items)
-			. += 2
-
 	if(health < maxHealth * 0.5)
 		. -= 1
+
+	var/list/defense_modifiers = list()
+	SEND_SIGNAL(src, COMSIG_LIVING_GET_HOLDUP_DEFENSE, defense_modifiers, facing, visible_only)
+	. += counterlist_sum(defense_modifiers)
 
 	if(visible_only)
 		return
@@ -174,15 +174,11 @@
 		. += 3
 	if(mob_mood?.sanity_level == SANITY_LEVEL_INSANE)
 		. += 1
-	if(GET_ACTIVE_MARTIAL_ART(src))
-		. += 2
 
 /mob/living/carbon/get_holdup_defense(facing, visible_only = FALSE, armor_flag = BULLET)
 	. = ..()
 	if(length(all_wounds) && health >= maxHealth * 0.5)
 		. -= 1
-	if(!visible_only && dna?.check_mutation(/datum/mutation/mindreader))
-		. += 2
 
 #undef GUNPOINT_SCORE_LOST_NERVE
 #undef GUNPOINT_SCORE_BLUFF_CALLED
