@@ -12,12 +12,6 @@
 		return
 	if(!moving_diagonally)
 		SEND_SIGNAL(src, COMSIG_CARBON_STEP, NewLoc, direct)
-	if(nutrition <= 0 || stat == DEAD)
-		return
-	var/hunger_loss = HUNGER_FACTOR / 10
-	if(m_intent != MOVE_INTENT_WALK)
-		hunger_loss *= 2
-	adjust_nutrition(-1 * hunger_loss)
 
 /mob/living/carbon/set_usable_legs(new_value)
 	. = ..()

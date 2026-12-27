@@ -523,11 +523,8 @@
 /// Factor at which mob nutrition decreases
 #define HUNGER_FACTOR 0.1
 
-// These add up to roughly represent the proportion of hunger used by each system
 /// What % of hunger is used by passive hunger
-#define PASSIVE_HUNGER_MULTIPLIER 0.4
-/// What % of hunger is used by movement
-#define MOVEMENT_HUNGER_MULTIPLIER 0.1
+#define PASSIVE_HUNGER_MULTIPLIER 0.6
 
 /// Factor at which ethereal's charge decreases per second
 #define ETHEREAL_CHARGE_FACTOR 0.2
