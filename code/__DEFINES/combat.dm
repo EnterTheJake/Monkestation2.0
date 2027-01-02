@@ -242,6 +242,12 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 /// Ammo box will have a different sprite for any ammo at all, and no ammo, <icon_state>-full <icon_state>-empty
 #define AMMO_BOX_FULL_EMPTY 2
 
+//Suffixes of the magazine icons that show which round is on top
+#define MAGAZINE_ICON_ARMORPIERCE "A"
+#define MAGAZINE_ICON_HOLLOWPOINT "H"
+#define MAGAZINE_ICON_INCENDIARY "I"
+#define MAGAZINE_ICON_TRANQUILIZER "T"
+
 #define SUPPRESSED_NONE 0
 #define SUPPRESSED_QUIET 1 ///standard suppressed
 #define SUPPRESSED_VERY 2 /// no message

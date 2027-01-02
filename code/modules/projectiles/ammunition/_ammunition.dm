@@ -40,6 +40,8 @@
 	/// Rubbers aren't advanced. Standard ammo (or FMJ if you're particularly pedantic) isn't advanced.
 	/// Think more specialized or weird, niche ammo, like armor-piercing, incendiary, hollowpoint, or God forbid, phasic.
 	var/advanced_print_req = FALSE
+	/// Added to the base_icon_state of magazines with show_top_round while this casing is on top.
+	var/magazine_icon_suffix
 	/// sound we play when ejected a gun and hit the floor
 	var/bullet_bounce_sound = null
 	var/bullet_bounce_sound_volume = 50

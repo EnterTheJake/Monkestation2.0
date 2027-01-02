@@ -24,32 +24,14 @@
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
 	illegal_tech = FALSE
 
-/datum/uplink_item/ammo/pistolap
-	name = "9mm Armour Piercing Magazine"
-	desc = "An additional 12-round 9mm magazine, compatible with the Makarov pistol. \
-			These rounds are less effective at injuring the target but penetrate protective gear."
-	progression_minimum = 30 MINUTES
-	item = /obj/item/ammo_box/magazine/m9mm/ap
+/datum/uplink_item/ammo/rostokov
+	name = "9mm Rostokov Magazine"
+	desc = "An additional 20-round 9mm magazine, compatible with the Rostokov carbine."
+	item = /obj/item/ammo_box/magazine/rostokov9mm
 	cost = 2
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
-
-/datum/uplink_item/ammo/pistolhp
-	name = "9mm Hollow Point Magazine"
-	desc = "An additional 12-round 9mm magazine, compatible with the Makarov pistol. \
-			These rounds are more damaging but ineffective against armour."
-	progression_minimum = 30 MINUTES
-	item = /obj/item/ammo_box/magazine/m9mm/hp
-	cost = 3
-	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
-
-/datum/uplink_item/ammo/pistolfire
-	name = "9mm Incendiary Magazine"
-	desc = "An additional 12-round 9mm magazine, compatible with the Makarov pistol. \
-			Loaded with incendiary rounds which inflict little damage, but ignite the target."
-	progression_minimum = 30 MINUTES
-	item = /obj/item/ammo_box/magazine/m9mm/fire
-	cost = 2
-	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
+	population_minimum = 30
+	illegal_tech = FALSE
 
 /datum/uplink_item/ammo/whispering_jester_45_magazine
 	name = "Whispering-Jester .45 ACP magazine"

@@ -207,14 +207,14 @@
 	name = "\improper Rostokov carbine"
 	desc = "A bullpup fully automatic 9mm carbine. Has a 'Scarborough Arms - Per falcis, per pravitas' buttstamp."
 	icon_state = "rostokov"
-	w_class = WEIGHT_CLASS_BULKY
 	inhand_icon_state = "rostokov"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/rostokov9mm
 	projectile_damage_multiplier = 0.66 //20 damage
 	fire_delay = 1
 	spread = 5
-	can_suppress = FALSE
+	suppressor_x_offset = 12
 	burst_size = 1
+	weapon_weight = WEAPON_MEDIUM
 	slot_flags = null
 	worn_icon_state = "rostokov"
 	actions_types = list()

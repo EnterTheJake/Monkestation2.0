@@ -134,7 +134,7 @@
 		chambered = null
 		update_appearance()
 
-///Clears var and updates icon. In the case of ballistic weapons, also updates the gun's weight.
+///Clears var and updates icon.
 /obj/item/gun/proc/clear_suppressor()
 	if(!can_unsuppress)
 		return

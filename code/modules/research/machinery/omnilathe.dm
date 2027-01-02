@@ -28,6 +28,13 @@
 	id = "omnilathe_shell_meteorslug"
 	build_path = /obj/item/ammo_casing/shotgun/meteorslug
 
+/datum/design/mag_makarov/tranq
+	name = "Makarov Tranquilizer Magazine (9mm)"
+	desc = "A 12 round tranquilizer magazine for the Makarov pistol."
+	id = "mag_makarov_tranq"
+	build_path = /obj/item/ammo_box/magazine/m9mm/tranq
+	category = list(RND_CATEGORY_WEAPONS + RND_SUBCATEGORY_WEAPONS_AMMO)
+
 /obj/machinery/rnd/production/omnilathe
 	name = "Omnilathe"
 	desc = "A sleek, unmarked fabrication unit of Cybersun industries. Capable of producing advanced munitions and hacked autolathe designs. It has drive slots for accepting techfab circuit boards to unlock additional design sets."
@@ -63,6 +70,7 @@
 	// and no pulse slugs cuz NT is energy, syndie is ballistic
 	/// Casings the omnilathe can print even though they're not normally printable.
 	var/list/bonus_printable_casings = list(
+		/obj/item/ammo_casing/c9mm/tranq,
 		/obj/item/ammo_casing/shotgun/ion,
 		/obj/item/ammo_casing/shotgun/dragonsbreath,
 		/obj/item/ammo_casing/shotgun/meteorslug,
@@ -80,6 +88,7 @@
 	var/list/casing_name_overrides = list()
 	/// Designs only the omnilathe can print, added to its autolathe recipe list by id.
 	var/list/bonus_design_ids = list(
+		"mag_makarov_tranq",
 		"omnilathe_shell_techshell",
 		"omnilathe_shell_ion",
 		"omnilathe_shell_dragonsbreath",

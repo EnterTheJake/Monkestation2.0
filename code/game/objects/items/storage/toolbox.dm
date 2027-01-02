@@ -515,6 +515,14 @@
 	for(var/i in 1 to 3)
 		new extra_to_spawn(src)
 
+/obj/item/storage/toolbox/guncase/traitor/rostokov
+	name = "\improper Rostokov carbine gun case"
+	icon_state = "infiltrator_case"
+	base_icon_state = "infiltrator_case"
+	weapon_to_spawn = /obj/item/gun/ballistic/automatic/rostokov/unrestricted
+	extra_to_spawn = /obj/item/ammo_box/magazine/rostokov9mm
+	ammo_box_to_spawn = /obj/item/ammo_box/magazine/rostokov9mm
+
 /obj/item/storage/toolbox/guncase/traitor/wespe
 	name = "\improper Wespe pistol gun case"
 	weapon_to_spawn = /obj/item/gun/ballistic/automatic/pistol/sol/evil/unrestricted

@@ -833,6 +833,43 @@
 	..()
 	return TRUE
 
+/datum/reagent/toxin/tranquilizer
+	name = "Tranquilizer"
+	description = "A potent sedative that silences and exhausts its target, putting them to sleep once they collapse."
+	silent_toxin = TRUE
+	color = "#066AFF"
+	metabolization_rate = 0.75 * REAGENTS_METABOLISM
+	toxpwr = 0
+	chemical_flags = NONE
+	added_traits = list(TRAIT_MUTE)
+	/// The amount of non-stamina damage needed in one hit to wake up the target.
+	var/wake_threshold = 5
+	/// The most units that can build up in the target.
+	var/max_units = 8
+
+/datum/reagent/toxin/tranquilizer/on_mob_metabolize(mob/living/affected_mob)
+	. = ..()
+	RegisterSignal(affected_mob, COMSIG_MOB_APPLY_DAMAGE, PROC_REF(on_take_damage))
+
+/datum/reagent/toxin/tranquilizer/on_mob_end_metabolize(mob/living/affected_mob)
+	. = ..()
+	UnregisterSignal(affected_mob, COMSIG_MOB_APPLY_DAMAGE)
+
+/datum/reagent/toxin/tranquilizer/proc/on_take_damage(mob/living/source, damage, damagetype)
+	SIGNAL_HANDLER
+
+	if(damagetype != STAMINA && damage >= wake_threshold && source.IsSleeping())
+		source.SetSleeping(0)
+		holder.del_reagent(type)
+
+/datum/reagent/toxin/tranquilizer/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
+	volume = min(volume, max_units)
+	if(affected_mob.IsSleeping() || HAS_TRAIT_FROM(affected_mob, TRAIT_INCAPACITATED, STAMINA))
+		affected_mob.Sleeping(4 SECONDS * REM * seconds_per_tick)
+	else
+		affected_mob.stamina.adjust(-2 * volume * REM * seconds_per_tick)
+	return ..()
+
 /datum/reagent/toxin/sulfonal
 	name = "Sulfonal"
 	description = "A stealthy poison that deals minor toxin damage and eventually puts the target to sleep."

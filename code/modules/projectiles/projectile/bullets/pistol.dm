@@ -30,7 +30,27 @@
 /obj/projectile/bullet/incendiary/c9mm
 	name = "9mm incendiary bullet"
 	damage = 15
-	fire_stacks = 2
+	leaves_fire_trail = FALSE
+
+/obj/projectile/bullet/incendiary/c9mm/on_hit(atom/target, blocked = 0, pierce_hit)
+	fire_stacks = round(fire_stacks * damage / initial(damage), 1)
+	return ..()
+
+/obj/projectile/bullet/dart/c9mm
+	name = "9mm tranquilizer dart"
+	icon_state = "bullet"
+	damage = 0
+	stamina = 5
+	inject_flags = INJECT_CHECK_PENETRATE_THICK
+	/// Units of tranquilizer injected per point of stamina damage.
+	var/dose_per_stamina = 0.5
+
+/obj/projectile/bullet/dart/c9mm/on_hit(atom/target, blocked = 0, pierce_hit)
+	var/dose = stamina * dose_per_stamina * (100 - blocked) / 100
+	if(!astype(target, /mob/living)?.can_inject(target_zone = def_zone))
+		dose /= 2
+	reagents.add_reagent(/datum/reagent/toxin/tranquilizer, dose)
+	return ..()
 
 
 // 10mm

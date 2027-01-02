@@ -20,9 +20,10 @@
 	name = "Makarov Pistol Case"
 	desc = "A weapon case containing an unknown variant of the Makarov pistol, along with two spare magazines and a box of loose 9mm ammunition. \
 		Chambered in 9mm. Perfect for frequent skirmishes with security, as well as ensuring you have enough firepower to outlast the competition. \
-		While not included in the kit, the pistol is compatible with suppressors, which can be purchased seperately."
+		While not included in the kit, the pistol is compatible with suppressors, which can be purchased separately. \
+		The Omnilathe can print more magazines for it, including armour-piercing, hollow-point and incendiary ones."
 	item = /obj/item/storage/toolbox/guncase/traitor
-	cost = 7
+	cost = 5
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
 
 /datum/uplink_item/firearms/whispering_jester_45
@@ -77,10 +78,20 @@
 /datum/uplink_item/firearms/autoshotgun
 	name = "Auto Shotgun Case"
 	desc = "A twelve gauge semi-auto shotgun with a 12 shell magazine capacity. \
-	3 buckshot filled magazines are included in the kit."
+	3 buckshot filled magazines are included in the kit, and an Omnilathe can refill them with many other types of shells."
 	item = /obj/item/storage/toolbox/guncase/traitor/autoshotgun
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS) // Nuke ops have their own shotty, Clown ops can't buy lethal firearms
 	cost = 14
+	population_minimum = 30
+
+/datum/uplink_item/firearms/rostokov
+	name = "Rostokov Carbine Case"
+	desc = "A weapon case containing a Rostokov carbine, a fully automatic 9mm weapon, along with three spare 20-round magazines. \
+		While not included in the kit, the carbine is compatible with suppressors, which can be purchased separately. \
+		The magazines can be refilled with special 9mm rounds using an Omnilathe."
+	item = /obj/item/storage/toolbox/guncase/traitor/rostokov
+	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
+	cost = 10
 	population_minimum = 30
 
 /datum/uplink_item/firearms/shotgun_revolver

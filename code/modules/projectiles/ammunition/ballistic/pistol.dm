@@ -34,16 +34,26 @@
 	name = "9mm armor-piercing bullet casing"
 	desc = "A 9mm armor-piercing bullet casing."
 	projectile_type =/obj/projectile/bullet/c9mm/ap
+	magazine_icon_suffix = MAGAZINE_ICON_ARMORPIERCE
 
 /obj/item/ammo_casing/c9mm/hp
 	name = "9mm hollow-point bullet casing"
 	desc = "A 9mm hollow-point bullet casing."
 	projectile_type = /obj/projectile/bullet/c9mm/hp
+	magazine_icon_suffix = MAGAZINE_ICON_HOLLOWPOINT
 
 /obj/item/ammo_casing/c9mm/fire
 	name = "9mm incendiary bullet casing"
 	desc = "A 9mm incendiary bullet casing."
 	projectile_type = /obj/projectile/bullet/incendiary/c9mm
+	magazine_icon_suffix = MAGAZINE_ICON_INCENDIARY
+
+/obj/item/ammo_casing/c9mm/tranq
+	name = "9mm tranquilizer bullet casing"
+	desc = "A 9mm tranquilizer bullet casing."
+	projectile_type = /obj/projectile/bullet/dart/c9mm
+	can_be_printed = FALSE
+	magazine_icon_suffix = MAGAZINE_ICON_TRANQUILIZER
 
 
 // .50AE (Desert Eagle)

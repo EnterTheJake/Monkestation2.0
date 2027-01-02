@@ -231,6 +231,14 @@
 /obj/item/ammo_box/magazine
 	abstract_type = /obj/item/ammo_box/magazine
 	w_class = WEIGHT_CLASS_SMALL
+	/// If TRUE, the icon matches the round on top.
+	var/show_top_round = FALSE
+
+/obj/item/ammo_box/magazine/update_icon_state()
+	if(show_top_round)
+		var/obj/item/ammo_casing/top_round = peek(stored_ammo)
+		base_icon_state = "[initial(base_icon_state)][initial(top_round.magazine_icon_suffix)]"
+	return ..()
 
 ///Count of number of bullets in the magazine
 /obj/item/ammo_box/magazine/proc/ammo_count(countempties = TRUE)
